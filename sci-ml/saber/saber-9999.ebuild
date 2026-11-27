@@ -24,9 +24,9 @@ LICENSE+="
 SLOT="0"
 KEYWORDS=""
 
-# The engine dlopens libamdhip64.so.7 (ROCm 7.x HIP) at run time via
-# --hip-lib; there is no portage ebuild for the HIP runtime, so no
-# RDEPEND on it. Weights are runtime-downloaded packs, not distfiles.
+# The engine dlopens libamdhip64.so.7 at run time via --hip-lib.
+# Weights are runtime-downloaded packs, not distfiles.
+RDEPEND=">=dev-util/hip-7.0.2"
 
 src_unpack() {
 	git-r3_src_unpack
@@ -54,11 +54,12 @@ src_install() {
 }
 
 pkg_postinst() {
-	einfo "saber needs a ROCm 7.x HIP runtime (libamdhip64.so.7) at run time"
-	einfo "and prebuilt weight packs (~26 GB for Qwen3.8-27B), see ${HOMEPAGE}."
+	einfo "saber needs a HIP runtime providing libamdhip64.so.7 (dev-util/hip"
+	einfo ">= 7.0.2, installed at /usr/lib64) and prebuilt weight packs"
+	einfo "(~26 GB for Qwen3.8-27B), see ${HOMEPAGE}."
 	einfo "Example:"
 	einfo "  saber serve --engine real --tp 2 \\"
-	einfo "    --hip-lib /opt/rocm/lib/libamdhip64.so.7 \\"
+	einfo "    --hip-lib /usr/lib64/libamdhip64.so.7 \\"
 	einfo "    --prebuilt /usr/share/saber/kernels/gfx1201 \\"
 	einfo "    --pack /path/to/packs"
 }
