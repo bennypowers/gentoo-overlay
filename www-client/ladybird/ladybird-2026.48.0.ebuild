@@ -53,8 +53,10 @@ LICENSE="BSD-2"
 # crate set is dual/triple-licensed in places (e.g. "Unlicense OR MIT",
 # "MIT OR Apache-2.0 OR LGPL-2.1-or-later"), so all available options are
 # listed; adblock is single-licensed MPL-2.0.
-LICENSE+=" Apache-2.0 Apache-2.0-with-LLVM-exceptions BSD ISC MIT MPL-2.0 Unlicense Unicode-DFS-2016 Zlib"
-LICENSE+=" LGPL-2.1+"
+# The FFmpeg header tarballs are dual-licensed LGPL-2.1+/GPL-2.0 (see
+# media-video/ffmpeg); LGPL-2.1+ also covers r-efi's optional clause.
+LICENSE+=" Apache-2.0 Apache-2.0-with-LLVM-exceptions BSD ISC MIT MPL-2.0 Unlicense Unicode-3.0 ZLIB"
+LICENSE+=" || ( GPL-2+ LGPL-2.1+ )"
 SLOT="0"
 KEYWORDS="~amd64"
 

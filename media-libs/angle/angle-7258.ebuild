@@ -59,7 +59,7 @@ SRC_URI="
 "
 S="${WORKDIR}/angle-${ANGLE_COMMIT}"
 
-LICENSE="BSD-3-Clause"
+LICENSE="BSD"
 SLOT="0"
 KEYWORDS="~amd64"
 IUSE=""
