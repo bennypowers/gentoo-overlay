@@ -20,8 +20,8 @@ RUN echo 'VIDEO_CARDS="amdgpu"' >> /etc/portage/make.conf \
 RUN printf 'MAKEOPTS="-j%s -l%s"\n' "$(nproc)" "$(nproc)" >> /etc/portage/make.conf \
  && printf 'EMERGE_DEFAULT_OPTS="--jobs=4 --load-average=%s"\n' "$(nproc)" >> /etc/portage/make.conf
 
-# Features: use binpkgs when available, don't block on missing
-RUN echo 'FEATURES="binpkg-multi-instance getbinpkg"' >> /etc/portage/make.conf
+# Features: use and build binpkgs so repeated test runs reuse binaries
+RUN echo 'FEATURES="binpkg-multi-instance buildpkg getbinpkg"' >> /etc/portage/make.conf
 
 # Point DISTDIR and PKGDIR to mount points
 RUN echo 'DISTDIR="/var/cache/distfiles"' >> /etc/portage/make.conf \
@@ -41,5 +41,10 @@ RUN emaint sync -r gentoo
 
 # Set up binpkg trust, install git, sync guru
 RUN getuto && emerge -1q dev-vcs/git && emaint sync -r guru
+
+# Clean-room disposable test container: accept all licenses so
+# emerge never halts on license autounmask (packages' licenses are
+# vetted upstream of this stage)
+RUN echo 'ACCEPT_LICENSE="*"' >> /etc/portage/make.conf
 
 WORKDIR /var/db/repos/bennypowers

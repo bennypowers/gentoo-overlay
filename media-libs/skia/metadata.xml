@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>web@bennypowers.com</email>
+		<name>Benny Powers</name>
+	</maintainer>
+	<longdescription>
+		Skia is a 2D graphics library used by Chrome, Firefox, Ladybird,
+		Android and Flutter. This package is built with the same commit and
+		arguments as the vcpkg port Ladybird builds against, including the
+		Vulkan GPU backend and system font/text-shaping libraries.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">google/skia</remote-id>
+		<bugs-to>https://bugs.chromium.org/p/skia</bugs-to>
+		<doc>https://skia.org</doc>
+	</upstream>
+	<use>
+		<flag name="vulkan">Build the Vulkan GPU backend</flag>
+	</use>
+</pkgmetadata>
