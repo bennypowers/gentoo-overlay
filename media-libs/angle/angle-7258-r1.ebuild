@@ -32,7 +32,10 @@ CHROMIUM_ZLIB_COMMIT="4028ebf8710ee39d2286cb0f847f9b95c59f84d8"
 #   - vcpkg cmake-buildsystem tree + version-header templates + fix patch +
 #     unofficial-angle consumer config
 #   - chromium zlib (only the google/ compression wrapper is compiled in;
-#     the real zlib comes from the system via find_package(ZLIB))
+#     the real zlib comes from the system via find_package(ZLIB)). Hosted on
+#     the overlay release because chromium.googlesource.com/+archive is not
+#     bit-for-bit reproducible; the tarball is normalized (fixed mtime,
+#     sorted entries, no owner info).
 SRC_URI="
 	https://github.com/google/angle/archive/${ANGLE_COMMIT}.tar.gz
 		-> ${MY_P}-${ANGLE_COMMIT:0:12}.tar.gz
@@ -54,8 +57,7 @@ SRC_URI="
 	https://raw.githubusercontent.com/microsoft/vcpkg/${VCPKG_COMMIT}/ports/angle/ANGLEShaderProgramVersion.h.in
 	https://raw.githubusercontent.com/microsoft/vcpkg/${VCPKG_COMMIT}/ports/angle/001-fix-builder-error.patch
 	https://raw.githubusercontent.com/microsoft/vcpkg/${VCPKG_COMMIT}/ports/angle/unofficial-angle-config.cmake
-	https://chromium.googlesource.com/chromium/src/third_party/zlib/+archive/${CHROMIUM_ZLIB_COMMIT}.tar.gz
-		-> chromium-zlib-${CHROMIUM_ZLIB_COMMIT:0:12}.tar.gz
+	https://github.com/bennypowers/gentoo-overlay/releases/download/chromium-zlib/chromium-zlib-${CHROMIUM_ZLIB_COMMIT:0:12}.tar.xz
 "
 S="${WORKDIR}/angle-${ANGLE_COMMIT}"
 
@@ -136,7 +138,7 @@ src_prepare() {
 	local czlib="${WORKDIR}/czlib"
 	rm -rf "${czlib}" || die
 	mkdir -p "${czlib}" || die
-	tar xzf "${DISTDIR}/chromium-zlib-${CHROMIUM_ZLIB_COMMIT:0:12}.tar.gz" -C "${czlib}" || die
+	tar xJf "${DISTDIR}/chromium-zlib-${CHROMIUM_ZLIB_COMMIT:0:12}.tar.xz" -C "${czlib}" || die
 	mkdir -p "${S}/third_party/zlib" || die
 	cp -r "${czlib}/google" "${S}/third_party/zlib/google" || die
 
