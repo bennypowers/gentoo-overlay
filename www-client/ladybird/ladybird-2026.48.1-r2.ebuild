@@ -3,10 +3,6 @@
 
 EAPI=8
 
-# Tag 2026.48.1 points at this commit; the GitHub tag tarball unpacks to
-# ladybird-2026.48.1. The full commit is recorded in REVISION at build time
-# for build stamps and the metainfo version.
-LADYBIRD_COMMIT="f9e60c45d64b126e3f49544848c4af586c763807"
 # LLVM libc math headers are header-only and version-coupled to this commit of
 # llvm-project main (matches Ladybird's vcpkg overlay-ports/llvm-libc pin).
 # A headers-only tarball of this commit is hosted on the overlay's GitHub
@@ -140,9 +136,9 @@ src_prepare() {
 	# signature), so rewrite every call site rather than patch each file.
 	find . -name '*.rs' -print0 | xargs -0 sed -i 's/\.fetch_update(/.try_update(/g' || die
 
-	# Source tarballs have no git history; record the commit for build stamps
-	# and the metainfo version.
-	echo "${LADYBIRD_COMMIT}" > REVISION || die
+	# Source tarballs have no git history; record the release tag for build
+	# stamps and the metainfo version.
+	echo "${PV}" > REVISION || die
 
 	# LLVM libc math headers, expected at <prefix>/llvm-libc/shared/math.h.
 	# The tarball holds the header tree under llvm-libc/ (mirroring Ladybird's
