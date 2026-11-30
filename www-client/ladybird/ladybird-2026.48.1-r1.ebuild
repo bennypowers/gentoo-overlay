@@ -13,6 +13,8 @@ LADYBIRD_COMMIT="f9e60c45d64b126e3f49544848c4af586c763807"
 # release to avoid shipping the ~150MB full llvm-project source.
 LLVM_LIBC_PV="e54169423e7ee5d8b41c2f1b6f7a59000c901ee0"
 WUFFS_PV="0.3.5"
+# Upstream tag: PV minus the Gentoo-specific -rN revision (anchored).
+LB_TAG="${PV%-r[0-9]*}"
 
 RUST_MIN_VER="1.98.0"
 
@@ -35,8 +37,12 @@ HOMEPAGE="
 # The Rust crates are vendored into a single tarball (cargo_home/gentoo layout,
 # matching the cargo eclass vendor dir) hosted on the overlay's GitHub release,
 # instead of listing all ~423 crates individually in SRC_URI.
+# The upstream tag is the base version (LB_TAG): revision suffixes are
+# Gentoo-specific, so the primary tarball is fetched from the tag and
+# kept under the ${P} name. No comments inside SRC_URI: the pkgcore
+# fetchable parser treats words as distfiles.
 SRC_URI="
-	https://github.com/LadybirdBrowser/ladybird/archive/refs/tags/${PV}.tar.gz -> ${P}.tar.gz
+	https://github.com/LadybirdBrowser/ladybird/archive/refs/tags/${LB_TAG}.tar.gz -> ${P}.tar.gz
 	https://github.com/bennypowers/gentoo-overlay/releases/download/${PN}/${P}-crates.tar.xz
 	https://github.com/bennypowers/gentoo-overlay/releases/download/ladybird-llvm-libc-${LLVM_LIBC_PV:0:7}/llvm-libc-${LLVM_LIBC_PV}-headers.tar.xz
 	https://github.com/google/wuffs/archive/refs/tags/v${WUFFS_PV}.tar.gz -> wuffs-${WUFFS_PV}.tar.gz
