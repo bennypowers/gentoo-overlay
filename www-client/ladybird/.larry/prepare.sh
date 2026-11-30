@@ -95,9 +95,10 @@ if ! asset_exists "$PN" "${P}-crates.tar.xz"; then
 
 	# cargo vendor layout: <dest>/<crate>-<ver>/... — the tarball's single
 	# root is cargo_home/gentoo, matching the cargo eclass vendor dir.
+	# The destination is the positional [path] argument: --destination is not
+	# accepted by the vendor subcommand (cargo 1.98 usage: vendor [path]).
 	mkdir -p "$TMPDIR/pack/cargo_home"
-	(cd "$workspace" && cargo vendor --locked \
-		--destination "$TMPDIR/pack/cargo_home/gentoo") \
+	(cd "$workspace" && cargo vendor --locked "$TMPDIR/pack/cargo_home/gentoo") \
 		|| die "cargo vendor failed"
 
 	tar cJf "$TMPDIR/${P}-crates.tar.xz" -C "$TMPDIR/pack" cargo_home
