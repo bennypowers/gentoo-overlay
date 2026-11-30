@@ -60,13 +60,13 @@ LICENSE+=" || ( GPL-2+ LGPL-2.1+ )"
 SLOT="0"
 KEYWORDS="~amd64"
 
-# The icu, mimalloc and third-party-warnings patches are unchanged from -r1
-# and reused from its files. The venv patch is new in -r2.
+# Unversioned patch names so future bumps keep resolving; larry dry-runs
+# these against the primary source at prepare time (see .larry/prepare.sh).
 PATCHES=(
-	"${FILESDIR}/${PN}-${PV}-r1-icu-version.patch"
-	"${FILESDIR}/${PN}-${PV}-r1-mimalloc-v3.patch"
-	"${FILESDIR}/${PN}-${PV}-r1-cmake-no-third-party-warnings.patch"
-	"${FILESDIR}/${PN}-${PV}-r2-cmake-no-python-venv.patch"
+	"${FILESDIR}/icu-version.patch"
+	"${FILESDIR}/mimalloc-v3.patch"
+	"${FILESDIR}/cmake-no-third-party-warnings.patch"
+	"${FILESDIR}/cmake-no-python-venv.patch"
 )
 
 # Ladybird hard-requires ANGLE (EGL + OpenGL ES) on Linux. media-libs/angle
