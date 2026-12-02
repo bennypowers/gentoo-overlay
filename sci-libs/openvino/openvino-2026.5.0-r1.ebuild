@@ -26,6 +26,7 @@ _GFLAGS="e171aa2d15ed9eb17054558e0b3a6a413bb01067"
 _TELEMETRY="8abddc3dbc8beb04a39b5ea40cbba5020317102f"
 _CL_HEADERS="4ea6df132107e3b4b9407f903204b5522fdffcd6"
 _CLHPP="c7b4aded1cab9560b226041dd962f63375a9a384"
+_TERNOCL="43ce83e1cdec77ecf83bf5680b1d4393d1b1e7e6"
 _ZLIB="51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf"
 
 SRC_URI="
@@ -58,6 +59,8 @@ SRC_URI="
 			-> ${P}-opencl-headers.tar.gz
 		https://github.com/KhronosGroup/OpenCL-CLHPP/archive/${_CLHPP}.tar.gz
 			-> ${P}-opencl-clhpp.tar.gz
+		https://github.com/libxsmm/TernOCL/archive/${_TERNOCL}.tar.gz
+			-> ${P}-ternocl.tar.gz
 	)
 	python? (
 		https://github.com/pybind/pybind11/archive/${_PYBIND11}.tar.gz
@@ -75,6 +78,7 @@ S="${WORKDIR}/openvino-${_COMMIT}"
 
 PATCHES=(
 	"${FILESDIR}/${P}-install-paths.patch"
+	"${FILESDIR}/${P}-onnx-protobuf-export.patch"
 	"${FILESDIR}/${P}-node-deps.patch"
 	"${FILESDIR}/${P}-gpu-lib64.patch"
 )
@@ -155,6 +159,7 @@ src_unpack() {
 		_unpack_submodule "${P}-onednn-gpu.tar.gz" "src/plugins/intel_gpu/thirdparty/onednn_gpu"
 		_unpack_submodule "${P}-opencl-headers.tar.gz" "thirdparty/ocl/cl_headers"
 		_unpack_submodule "${P}-opencl-clhpp.tar.gz" "thirdparty/ocl/clhpp_headers"
+		_unpack_submodule "${P}-ternocl.tar.gz" "src/plugins/intel_gpu/thirdparty/TernOCL"
 	fi
 
 	if use python; then
