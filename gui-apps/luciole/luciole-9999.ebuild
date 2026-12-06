@@ -1,13 +1,14 @@
 # Copyright 2026 Benny Powers
 # SPDX-License-Identifier: Apache-2.0
 
-# Live ebuild tracking upstream main; upstream has no release tags.
-# Sources are cloned at fetch time, so there are no distfiles or
-# Manifest entries to maintain.
+# Live ebuild tracking upstream main. Use the versioned ebuild
+# (e.g. luciole-1.0.0.ebuild) for the latest release. Sources are
+# cloned at fetch time, so there are no distfiles or Manifest entries
+# to maintain.
 
 EAPI=8
 
-inherit git-r3 meson
+inherit git-r3 meson toolchain-funcs
 
 EGIT_REPO_URI="https://github.com/noctalia-dev/luciole.git"
 EGIT_BRANCH="main"
@@ -63,7 +64,7 @@ BDEPEND="
 	dev-util/wayland-scanner
 "
 
-RESTRICT="mirror"
+RESTRICT="mirror !test? ( test )"
 
 src_prepare() {
 	default

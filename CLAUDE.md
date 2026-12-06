@@ -74,6 +74,12 @@ If you edit an ebuild that exists on origin, you **must** create a new revision 
 3. Keep the old ebuild unchanged
 4. Commit only the new revision (not the old one)
 
+**Live ebuilds are exempt: always edit them in place.** A live ebuild
+(`*-9999.ebuild`, `*-99999999.ebuild`, `*_9999.ebuild`) has no frozen
+contract with users, so there is no revision-bump ritual for it. Never
+create a `-r1` of a live ebuild, and don't avoid fixing a live ebuild
+because of the hook.
+
 Git hooks in `hooks/` run pkgcheck automatically on commit and push.
 To install them: `git config core.hooksPath .githooks`
 

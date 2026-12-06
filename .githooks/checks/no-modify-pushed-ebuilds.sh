@@ -6,6 +6,9 @@
 # synced from silently getting different ebuild content for the same
 # version-revision.
 #
+# Live ebuilds (9999 / 99999999 / _9999) are ALWAYS exempt: they track
+# upstream live, so editing them in place is expected and allowed.
+#
 # Used by: pre-push hook
 # Expects: $PUSH_RANGE set by the calling hook
 
@@ -17,8 +20,8 @@ fi
 # Check which of these modified ebuilds already exist on the remote
 errors=()
 for ebuild in $modified_ebuilds; do
-    # Live ebuilds (9999) are expected to be modified in place
-    [[ "$ebuild" == *-9999.ebuild ]] && continue
+    # Live ebuilds are always allowed to be modified in place
+    [[ "$ebuild" == *-9999.ebuild || "$ebuild" == *-99999999.ebuild || "$ebuild" == *_9999.ebuild ]] && continue
 
     # Check if the file exists in the remote ref we're pushing to
     if git cat-file -e "${PUSH_REMOTE_OID}:${ebuild}" 2>/dev/null; then
@@ -40,6 +43,7 @@ echo "────────────────────────�
 echo ""
 echo "Already-pushed ebuilds must not be modified in-place."
 echo "Create a new revision instead (e.g. foo-1.0.ebuild → foo-1.0-r1.ebuild)."
+echo "Live ebuilds (*-9999.ebuild) are exempt and may always be edited."
 echo ""
 echo "Manifest changes are exempt — update the Manifest by creating the"
 echo "new revision ebuild, not by editing the old one."
