@@ -1,0 +1,97 @@
+# Copyright 2026 Benny Powers
+# Distributed under the terms of the GNU General Public License v2
+
+EAPI=8
+
+ROCM_SKIP_GLOBALS=1
+inherit cmake rocm
+
+DESCRIPTION="Inference server for AMD GPUs and CPU: LLMs, vision, speech, image, video and 3D"
+HOMEPAGE="https://codeberg.org/StillDeadcode/radiance"
+# Codeberg unpacks tag archives to a version-less directory.
+SRC_URI="https://codeberg.org/StillDeadcode/radiance/archive/v${PV}.tar.gz -> ${P}.tar.gz"
+S="${WORKDIR}/radiance"
+
+LICENSE="Apache-2.0"
+SLOT="0"
+KEYWORDS="~amd64"
+
+# The kernel libraries cover these chips only (README "Hardware support"): libr4d for gfx12xx,
+# libr3d for gfx110x, libhalo for gfx1151/gfx1152, libv20 for gfx906, libcdna for gfx908.
+# Each library narrows RAD_GPU_TARGETS to what it serves, so a target outside this list
+# simply builds no kernel library for itself.
+IUSE_TARGETS=(
+	gfx906 gfx908
+	gfx1100 gfx1101 gfx1102 gfx1103
+	gfx1151 gfx1152
+	gfx1200 gfx1201
+)
+IUSE_TARGETS=( "${IUSE_TARGETS[@]/#/amdgpu_targets_}" )
+ROCM_USEDEP_OPTFLAGS=${IUSE_TARGETS[*]/%/(-)?}
+ROCM_USEDEP=${ROCM_USEDEP_OPTFLAGS// /,}
+ROCM_REQUIRED_USE=" || ( ${IUSE_TARGETS[*]} )"
+
+IUSE="+ffmpeg ${IUSE_TARGETS[*]}"
+REQUIRED_USE="${ROCM_REQUIRED_USE}"
+
+# hfget.sh (installed for runtime Hugging Face downloads) needs curl and jq;
+# rad-export is a python3 script.
+RDEPEND="
+	>=dev-util/hip-7.2
+	dev-libs/rocr-runtime
+	ffmpeg? ( media-video/ffmpeg:= )
+	net-misc/curl
+	app-misc/jq
+	>=dev-lang/python-3.10
+"
+DEPEND="${RDEPEND}"
+BDEPEND="
+	>=dev-build/cmake-3.21
+	dev-build/ninja
+"
+
+src_prepare() {
+	cmake_src_prepare
+
+	# LLVM >= 23 retyped the AMDGcn WMMA/fdot2 builtins: bf16 WMMA takes i16 vectors, f16 WMMA
+	# and fdot2 take _Float16 vectors, fdot2_f32_bf16 takes i16 vectors. Several kernel-library
+	# call sites still pass __bf16/__fp16 vectors; bit-cast them at the builtin. Same fix shape
+	# as sci-ml/strata's llvm23 WMMA patch. Drop on the next upstream release.
+	eapply "${FILESDIR}/${P}-llvm23-libr4d.patch"
+	eapply "${FILESDIR}/${P}-llvm23-libr3d-halo-v20.patch"
+}
+
+src_configure() {
+	# CMake would otherwise enumerate the build host's cards via amdgpu-arch, which sees
+	# nothing in the sandbox and silently drops the device build. The target list is the user's.
+	rocm_add_sandbox
+
+	local mycmakeargs=(
+		-DRAD_WITH_HIP=ON
+		-DRAD_GPU_TARGETS="${AMDGPU_TARGETS[*]}"
+		-DRAD_WITH_FFMPEG=$(usex ffmpeg ON OFF)
+		# The test suite wants a source tree (fixtures, recipes) and, for the gpu tier,
+		# exclusive access to the cards.
+		-DRAD_BUILD_TESTS=OFF
+	)
+	cmake_src_configure
+}
+
+src_install() {
+	cmake_src_install
+
+	# Quantisation/conversion recipes for rad-convert. Upstream installs these only into the
+	# Docker image; RADIANCE_HOME defaults to /usr/share/radiance, so they belong beside it.
+	insinto /usr/share/radiance
+	doins -r "${S}"/data/recipes
+}
+
+pkg_postinst() {
+	elog "radiance was built for GPU targets: ${AMDGPU_TARGETS[*]}"
+	elog
+	elog "Create a radiance.yaml (see https://codeberg.org/StillDeadcode/radiance/src/branch/main/docs/GUIDE.md)"
+	elog "and run:  radiance --config radiance.yaml"
+	elog
+	elog "Model containers (.rad) and Hugging Face checkpoints are downloaded at runtime;"
+	elog "the engine fetches Hub repos through ${EPREFIX}/usr/libexec/radiance/hfget.sh."
+}

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>web@bennypowers.com</email>
+		<name>Benny Powers</name>
+	</maintainer>
+	<longdescription>
+		Radiance is an inference server for AMD GPUs written in C++20 and HIP. It serves
+		language and vision-language models, embeddings, rerankers, speech recognition,
+		text-to-speech, music, image, video and 3D generation behind one process and one
+		port, speaking OpenAI, Anthropic, vLLM and llama-server compatible APIs. Architectures,
+		kernel libraries and quantisers load as .so plugins; a CPU backend (libavx) serves
+		every model without a GPU.
+	</longdescription>
+	<upstream>
+		<remote-id type="codeberg">StillDeadcode/radiance</remote-id>
+	</upstream>
+</pkgmetadata>
