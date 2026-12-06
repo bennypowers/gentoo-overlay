@@ -1,0 +1,38 @@
+# Test container for www-client/ladybird
+#
+# Derived from the base larry-test image (see Containerfile). Ladybird's
+# qt6/GL dependency graph needs non-default USE flags, and `larry test
+# --emerge` passes --autounmask=y --autounmask-write=y: in a non-interactive
+# container portage stages the unmask to pending /etc/portage/._cfg0000_*
+# files and exits without applying it, so autounmask never converges.
+#
+# Fix: pre-bake the required USE flags and drop the autounmask flags.
+#
+# Build:
+#   podman build -t larry-test-ladybird -f Containerfile.ladybird-test .
+# Use:
+#   larry test --emerge --image larry-test-ladybird -m www-client/ladybird
+
+FROM localhost/larry-test
+
+# USE flags required by ladybird's RDEPEND (qtbase/qtdeclarative with
+# opengl/vulkan/wayland, libavif[dav1d], libpng[apng], curl[brotli,zstd],
+# the GL stack). If a future bump adds a conflict, re-run emerge --pretend
+# in a container and add the suggested flags here.
+RUN printf '%s\n' \
+	"dev-qt/qtbase icu opengl vulkan wayland" \
+	"dev-qt/qtdeclarative opengl vulkan wayland" \
+	"dev-qt/qttools opengl" \
+	"media-libs/libavif dav1d" \
+	"media-libs/libglvnd X" \
+	"media-libs/libpng apng" \
+	"net-misc/curl brotli zstd" \
+	"x11-libs/libxkbcommon X" \
+	> /etc/portage/package.use/ladybird-test
+
+# Drop --autounmask=y --autounmask-write=y (see above): missing flags must
+# fail loudly instead of staging pending config files.
+RUN printf '%s\n' \
+	'#!/bin/sh' \
+	'exec /usr/bin/emerge "$@" --autounmask=n --autounmask-write=n' \
+	> /usr/local/bin/emerge && chmod +x /usr/local/bin/emerge
