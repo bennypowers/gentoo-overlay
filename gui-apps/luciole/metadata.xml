@@ -6,8 +6,7 @@
 		<name>Benny Powers</name>
 	</maintainer>
 	<upstream>
-		<remote-type>github</remote-type>
-		<remote-id>noctalia-dev/luciole</remote-id>
+		<remote-id type="github">noctalia-dev/luciole</remote-id>
 	</upstream>
 	<use>
 		<flag name="network">Add SFTP and WebDAV network browsing (GVfs backends and GIO TLS)</flag>
