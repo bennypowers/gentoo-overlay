@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>web@bennypowers.com</email>
+		<name>Benny Powers</name>
+	</maintainer>
+	<longdescription>
+		Magnitude is an open source inference engine that spreads models across
+		GPU, RAM, and SSD so they run on everyday Macs and PCs, with an
+		OpenAI-compatible API, automatic per-chip kernel tuning, and streamed
+		MoE expert prefetching. Built from source: the TypeScript CLI and agent
+		control node are compiled with bun, and the Seismic inference engine is
+		built with cargo. GPU backends (Vulkan, CUDA) are selected from system
+		drivers at runtime; ripgrep is the system one.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">magnitudedev/magnitude</remote-id>
+	</upstream>
+</pkgmetadata>
