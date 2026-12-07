@@ -64,6 +64,19 @@ src_prepare() {
 	# The release tarball ships prebuilt SPIR-V; rebuild from .comp with the
 	# system glslc so VK=1 binaries run our own shaders, not upstream's.
 	find c/shaders -name '*.spv' -delete || die
+
+	if use rocm; then
+		# Upstream bug: cu_xb.cu uses the pointer-attribute API but
+		# backend_gpu_compat.h (the CUDA-to-HIP shim) does not map
+		# cudaPointerAttributes / cudaPointerGetAttributes /
+		# cudaMemoryTypeHost. The struct member is `type` in both, so
+		# only the names need rewriting.
+		sed -i \
+			-e 's/cudaPointerAttributes /hipPointerAttribute_t /g' \
+			-e 's/cudaPointerGetAttributes(/hipPointerGetAttributes(/g' \
+			-e 's/cudaMemoryTypeHost/hipMemoryTypeHost/g' \
+			c/cu_xb.cu || die
+	fi
 }
 
 src_compile() {
@@ -86,6 +99,9 @@ src_compile() {
 	if use vulkan; then
 		# Independent of CUDA/HIP: any Vulkan 1.2 driver (Mesa/RADV, NVK, ...).
 		# Nothing links the loader at build time; backend_vulkan.c dlopens it.
+		# The upstream Makefile's `CFLAGS += -DCOLI_VULKAN` (VK=1 branch) is
+		# discarded by our command-line CFLAGS override, so add the macro here.
+		mycflags+=" -DCOLI_VULKAN"
 		makeargs+=( VK=1 )
 	fi
 
