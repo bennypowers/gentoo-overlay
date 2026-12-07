@@ -18,7 +18,7 @@ HOMEPAGE="https://github.com/noctalia-dev/luciole"
 
 LICENSE="MIT"
 SLOT="0"
-KEYWORDS="~amd64"
+KEYWORDS=""
 
 IUSE="+network +samba zeroconf test"
 
