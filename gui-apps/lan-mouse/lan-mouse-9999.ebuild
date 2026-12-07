@@ -24,7 +24,7 @@ LICENSE+="
 	Unicode-3.0 Unlicense ZLIB
 "
 SLOT="0"
-KEYWORDS="~amd64"
+KEYWORDS=""
 
 IUSE="debug"
 DEPEND="
