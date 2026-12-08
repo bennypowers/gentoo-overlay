@@ -1,0 +1,4 @@
+# Upstream tags are named bun-v<version> (oven-sh/bun). Strip the release
+# prefix so the bare version parses (plan 46: per-package, not hardcoded).
+upstream:
+  strip_prefixes: ['bun-']

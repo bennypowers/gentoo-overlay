@@ -1,0 +1,4 @@
+# ROCm tags are named rocm-<version> (e.g. rocm-10.2). Strip the release
+# prefix so the bare version parses (plan 46: per-package, not hardcoded).
+upstream:
+  strip_prefixes: ['rocm-']
