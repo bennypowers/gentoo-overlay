@@ -1,0 +1,164 @@
+diff --git a/libr4d/r4d_attn_decode_h256_gqa6.hip b/libr4d/r4d_attn_decode_h256_gqa6.hip
+index de37335..4ec6d02 100644
+--- a/libr4d/r4d_attn_decode_h256_gqa6.hip
++++ b/libr4d/r4d_attn_decode_h256_gqa6.hip
+@@ -675,5 +675,7 @@ void r4d_attn_decode_body(const R4DArgs& a, int splits)
+                     const v2hf one = {(__fp16)1.0f, (__fp16)1.0f};
++                    // LLVM >= 23 retyped fdot2 to take _Float16 vectors.
++                    typedef _Float16 fd_h2 __attribute__((ext_vector_type(2)));
+                     #pragma unroll
+                     for (int e = 0; e < 4; ++e)
+-                        l_i = __builtin_amdgcn_fdot2(__builtin_bit_cast(v2hf, pw[e]), one, l_i, false);
++                        l_i = __builtin_amdgcn_fdot2(__builtin_bit_cast(fd_h2, pw[e]), __builtin_bit_cast(fd_h2, one), l_i, false);
+                 }
+diff --git a/libr4d/r4d_attn_dense_bf16.hip b/libr4d/r4d_attn_dense_bf16.hip
+index 6aea85d..6c438cc 100644
+--- a/libr4d/r4d_attn_dense_bf16.hip
++++ b/libr4d/r4d_attn_dense_bf16.hip
+@@ -358,5 +358,7 @@ void r4d_attn_dense_kernel(const uint16_t* __restrict__ gq, const uint16_t* __re
+             const v2hf one = {(__fp16)1.0f, (__fp16)1.0f};
++                    // LLVM >= 23 retyped fdot2 to take _Float16 vectors.
++                    typedef _Float16 fd_h2 __attribute__((ext_vector_type(2)));
+             #pragma unroll
+             for (int e = 0; e < 4; ++e)
+-                l_i = __builtin_amdgcn_fdot2(__builtin_bit_cast(v2hf, pw[e]), one, l_i, false);
++                l_i = __builtin_amdgcn_fdot2(__builtin_bit_cast(fd_h2, pw[e]), __builtin_bit_cast(fd_h2, one), l_i, false);
+             const frag16 p16 = D::mk(make_uint2(pw[0], pw[1]), make_uint2(pw[2], pw[3]));
+diff --git a/libr4d/r4d_attn_prefill_h256_gqa6.hip b/libr4d/r4d_attn_prefill_h256_gqa6.hip
+index cf01f6b..3067925 100644
+--- a/libr4d/r4d_attn_prefill_h256_gqa6.hip
++++ b/libr4d/r4d_attn_prefill_h256_gqa6.hip
+@@ -796,5 +796,7 @@ void r4d_attn_prefill_kernel(const R4DArgs a)
+                     const v2hf one = {(__fp16)1.0f, (__fp16)1.0f};
++                    // LLVM >= 23 retyped fdot2 to take _Float16 vectors.
++                    typedef _Float16 fd_h2 __attribute__((ext_vector_type(2)));
+                     #pragma unroll
+                     for (int e = 0; e < 4; ++e)
+-                        l_i = __builtin_amdgcn_fdot2(__builtin_bit_cast(v2hf, pw[e]), one, l_i, false);
++                        l_i = __builtin_amdgcn_fdot2(__builtin_bit_cast(fd_h2, pw[e]), __builtin_bit_cast(fd_h2, one), l_i, false);
+                 }
+diff --git a/libr4d/r4d_attn_usel.h b/libr4d/r4d_attn_usel.h
+index 993c82f..de4ea55 100644
+--- a/libr4d/r4d_attn_usel.h
++++ b/libr4d/r4d_attn_usel.h
+@@ -577,5 +577,7 @@ void r4d_attn_usel_kernel(const R4DArgs a, const R4DUsel u) {
+             const v2hf one = {(__fp16)1.0f, (__fp16)1.0f};
++                    // LLVM >= 23 retyped fdot2 to take _Float16 vectors.
++                    typedef _Float16 fd_h2 __attribute__((ext_vector_type(2)));
+             #pragma unroll
+             for (int e = 0; e < 4; ++e)
+-                l_i = __builtin_amdgcn_fdot2(__builtin_bit_cast(v2hf, pw[e]), one, l_i, false);
++                l_i = __builtin_amdgcn_fdot2(__builtin_bit_cast(fd_h2, pw[e]), __builtin_bit_cast(fd_h2, one), l_i, false);
+         }
+diff --git a/libr4d/r4d_attn_vit_h72_bf16.hip b/libr4d/r4d_attn_vit_h72_bf16.hip
+index 074a30c..ca52c27 100644
+--- a/libr4d/r4d_attn_vit_h72_bf16.hip
++++ b/libr4d/r4d_attn_vit_h72_bf16.hip
+@@ -317,5 +317,7 @@ void r4d_attn_vit_kernel(const uint16_t* __restrict__ gq, const uint16_t* __rest
+                     const v2hf one = {(__fp16)1.0f, (__fp16)1.0f};
++                    // LLVM >= 23 retyped fdot2 to take _Float16 vectors.
++                    typedef _Float16 fd_h2 __attribute__((ext_vector_type(2)));
+                     #pragma unroll
+                     for (int e = 0; e < 4; ++e)
+-                        l_i[b] = __builtin_amdgcn_fdot2(__builtin_bit_cast(v2hf, pw[e]), one,
++                        l_i[b] = __builtin_amdgcn_fdot2(__builtin_bit_cast(fd_h2, pw[e]), __builtin_bit_cast(fd_h2, one),
+                                                         l_i[b], false);
+diff --git a/libr4d/r4d_ds41_ggml.hip b/libr4d/r4d_ds41_ggml.hip
+index 63a7361..390f1ea 100644
+--- a/libr4d/r4d_ds41_ggml.hip
++++ b/libr4d/r4d_ds41_ggml.hip
+@@ -1663,3 +1663,4 @@ __device__ __forceinline__ void md_task(const uint8_t* wb, long long w_ld, int n
+ constexpr int kMddTab1 = 2048 * 16, kMddTab2 = 256 * 16 + 128 * 16;
+-typedef __bf16 gg_bf16x2 __attribute__((ext_vector_type(2)));
++// LLVM >= 23 retyped fdot2_f32_bf16 to take i16 vectors (the bf16 bit patterns).
++typedef short gg_bf16x2 __attribute__((ext_vector_type(2)));
+ 
+@@ -2575,3 +2576,4 @@ constexpr int kWmBN = 256;           /* weight rows a block: 8 waves x 2 tiles o
+ 
+-typedef __bf16 gg_v8bf __attribute__((ext_vector_type(8)));
++// LLVM >= 23 retyped the gfx12 bf16 WMMA builtin to take i16 vectors.
++typedef short gg_v8bf __attribute__((ext_vector_type(8)));
+ typedef float gg_v8f __attribute__((ext_vector_type(8)));
+diff --git a/libr4d/r4d_ds41_sparse.hip b/libr4d/r4d_ds41_sparse.hip
+index 2f6789e..1e580b7 100644
+--- a/libr4d/r4d_ds41_sparse.hip
++++ b/libr4d/r4d_ds41_sparse.hip
+@@ -1420,3 +1420,4 @@ __global__ __launch_bounds__(NT) void ds41_attn_dec_kernel(DsAttnArgs a) {
+  * with no entry reads a zero row and scores -inf (0 * NaN from a recycled slot would be NaN). */
+-typedef __bf16 ds_v8bf __attribute__((ext_vector_type(8)));
++// LLVM >= 23 retyped the gfx12 bf16 WMMA builtin to take i16 vectors.
++typedef short ds_v8bf __attribute__((ext_vector_type(8)));
+ typedef float ds_v8f __attribute__((ext_vector_type(8)));
+diff --git a/libr4d/r4d_dt16.h b/libr4d/r4d_dt16.h
+index e914c38..a9f7ab8 100644
+--- a/libr4d/r4d_dt16.h
++++ b/libr4d/r4d_dt16.h
+@@ -29,3 +29,6 @@ template<> struct DT16<0> {                       // bf16: exponent range of f32
+     __device__ __forceinline__ static v8f wmma(frag a, frag b, v8f c) {
+-        return __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32_gfx12(a, b, c);
++        // LLVM >= 23 retyped the gfx12 bf16 WMMA builtin to take i16 vectors.
++        typedef short dt16_i8 __attribute__((ext_vector_type(8)));
++        return __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32_gfx12(__builtin_bit_cast(dt16_i8, a),
++                                                                 __builtin_bit_cast(dt16_i8, b), c);
+     }
+@@ -50,3 +53,6 @@ template<> struct DT16<1> {                       // f16: 3 more mantissa bits,
+     __device__ __forceinline__ static v8f wmma(frag a, frag b, v8f c) {
+-        return __builtin_amdgcn_wmma_f32_16x16x16_f16_w32_gfx12(a, b, c);
++        // LLVM >= 23 retyped the gfx12 f16 WMMA builtin to take _Float16 vectors.
++        typedef _Float16 dt16_h8 __attribute__((ext_vector_type(8)));
++        return __builtin_amdgcn_wmma_f32_16x16x16_f16_w32_gfx12(__builtin_bit_cast(dt16_h8, a),
++                                                                __builtin_bit_cast(dt16_h8, b), c);
+     }
+diff --git a/libr4d/r4d_gdn_wmma.h b/libr4d/r4d_gdn_wmma.h
+index a8cf7a3..2c6c72d 100644
+--- a/libr4d/r4d_gdn_wmma.h
++++ b/libr4d/r4d_gdn_wmma.h
+@@ -98,3 +98,6 @@ __device__ __forceinline__ v8bf fragT(const unsigned short* src, int pitch,
+ __device__ __forceinline__ v8f mma(v8bf a, v8bf b, v8f c) {
+-  return __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32_gfx12(a, b, c);
++  // LLVM >= 23 retyped the gfx12 bf16 WMMA builtin to take i16 vectors.
++  typedef short gdn_i8 __attribute__((ext_vector_type(8)));
++  return __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32_gfx12(__builtin_bit_cast(gdn_i8, a),
++                                                           __builtin_bit_cast(gdn_i8, b), c);
+ }
+diff --git a/libr4d/r4d_ggml_wmma.hip b/libr4d/r4d_ggml_wmma.hip
+index cc3a2e7..959b846 100644
+--- a/libr4d/r4d_ggml_wmma.hip
++++ b/libr4d/r4d_ggml_wmma.hip
+@@ -185,3 +185,7 @@ __device__ __forceinline__ v8f iq2w_tile(const uint8_t* __restrict__ row,
+                 } else if (xr) a = *(const v4f*)(xr + b * 256 + u * 32 + s * 16 + h * 8);
+-                dd = __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32_gfx12(a, bf, s ? dd : zero);
++                // LLVM >= 23 retyped the gfx12 bf16 WMMA builtin to take i16 vectors; a and bf
++                // carry the bf16 bit patterns in float-sized registers.
++                typedef short ggmlw_i8 __attribute__((ext_vector_type(8)));
++                dd = __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32_gfx12(
++                    __builtin_bit_cast(ggmlw_i8, a), __builtin_bit_cast(ggmlw_i8, bf), s ? dd : zero);
+             }
+@@ -384,3 +388,6 @@ __global__ __launch_bounds__(KW * 32) void q8w_kernel(const uint8_t* __restrict_
+                     if (m < M) a = *(const v4f*)(x + (size_t)m * x_ld + k0);
+-                    dd[t] = __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32_gfx12(a, bf, s ? dd[t] : zero);
++                    typedef short ggmlw_i8 __attribute__((ext_vector_type(8)));
++                    dd[t] = __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32_gfx12(
++                        __builtin_bit_cast(ggmlw_i8, a), __builtin_bit_cast(ggmlw_i8, bf),
++                        s ? dd[t] : zero);
+                 }
+diff --git a/libr4d/r4d_moe.hip b/libr4d/r4d_moe.hip
+index 248e32e..3046afe 100644
+--- a/libr4d/r4d_moe.hip
++++ b/libr4d/r4d_moe.hip
+@@ -1962,3 +1962,6 @@ typedef float  mb_v8f  __attribute__((ext_vector_type(8)));
+ __device__ __forceinline__ mb_v8f mb_mma(mb_v8bf a, mb_v8bf b, mb_v8f c) {
+-    return __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32_gfx12(a, b, c);
++    // LLVM >= 23 retyped the gfx12 bf16 WMMA builtin to take i16 vectors.
++    typedef short mb_i8 __attribute__((ext_vector_type(8)));
++    return __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32_gfx12(__builtin_bit_cast(mb_i8, a),
++                                                             __builtin_bit_cast(mb_i8, b), c);
+ }
+@@ -3617,3 +3620,6 @@ typedef __attribute__((address_space(1))) const unsigned long long* rg_gu2;
+ __device__ __forceinline__ rg_v8f rg_mma(rg_v8bf a, rg_v8bf b, rg_v8f c) {
+-    return __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32_gfx12(a, b, c);
++    // LLVM >= 23 retyped the gfx12 bf16 WMMA builtin to take i16 vectors.
++    typedef short rg_i8 __attribute__((ext_vector_type(8)));
++    return __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32_gfx12(__builtin_bit_cast(rg_i8, a),
++                                                             __builtin_bit_cast(rg_i8, b), c);
+ }
