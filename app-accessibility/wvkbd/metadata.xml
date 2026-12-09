@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>web@bennypowers.com</email>
+		<name>Benny Powers</name>
+	</maintainer>
+	<upstream>
+		<remote-id type="github">jjsullivan5196/wvkbd</remote-id>
+		<bugs-to>https://github.com/jjsullivan5196/wvkbd/issues</bugs-to>
+	</upstream>
+	<longdescription>
+		wvkbd is a minimal but practically usable on-screen keyboard for
+		Wayland, written in legible C. It maps as a wlr-layer-shell surface
+		and injects keys through the virtual-keyboard protocol, so it works
+		on wlroots-based compositors and on niri without stealing keyboard
+		focus. Two layout variants are built: wvkbd-mobintl (mobile) and
+		wvkbd-deskintl (desktop). Geometry is configurable via command-line
+		flags (width, height, margins, anchors).
+	</longdescription>
+</pkgmetadata>
