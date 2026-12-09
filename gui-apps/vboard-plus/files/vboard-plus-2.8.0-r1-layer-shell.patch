@@ -1,6 +1,6 @@
 --- a/vboard/window.py
 +++ b/vboard/window.py
-@@ -49,6 +49,33 @@
+@@ -49,6 +49,36 @@
  from .suggestions import HunspellSuggestionEngine
  
  
@@ -14,7 +14,10 @@
 +    window was set up as a layer-shell surface.
 +    """
 +    display = Gdk.Display.get_default()
-+    if display is None or display.get_name() != "Wayland":
++    # Gdk.Display.get_name() returns the socket name (e.g. "wayland-1")
++    # rather than a fixed "Wayland" string, and GTK3 has no GdkWayland
++    # typelib, so identify the backend by its GObject class name.
++    if display is None or display.__class__.__name__ != "GdkWaylandDisplay":
 +        return False
 +    try:
 +        import gi
@@ -34,7 +37,18 @@
  BUG_REPORT_URL = "https://github.com/whitegeraph/vboard-plus/issues/"
  
  STATUS_NOTIFIER_ITEM_XML = """
-@@ -764,6 +791,7 @@
+@@ -747,8 +777,8 @@
+ 
+ 
+ class VirtualKeyboard(Gtk.Window):
+-    DEFAULT_WINDOW_WIDTH = 780
+-    DEFAULT_WINDOW_HEIGHT = 320
++    DEFAULT_WINDOW_WIDTH = 1636
++    DEFAULT_WINDOW_HEIGHT = 711
+     MIN_WINDOW_WIDTH = 220
+     MIN_WINDOW_HEIGHT = 110
+     MIN_FUNCTION_ROW_HEIGHT = 124
+@@ -764,6 +794,7 @@
  
      def __init__(self, application=None):
          super().__init__(title=APP_DISPLAY_NAME, name="toplevel")

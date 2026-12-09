@@ -37,7 +37,7 @@ src_prepare() {
 	if use layershell; then
 		# Run as a wlr-layer-shell surface with keyboard interactivity
 		# disabled; the patch no-ops on X11/Xwayland at runtime anyway.
-		eapply "${FILESDIR}/${P}-layer-shell.patch" || die
+		eapply "${FILESDIR}/${PF}-layer-shell.patch" || die
 	fi
 }
 
