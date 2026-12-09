@@ -14,6 +14,11 @@ LICENSE="GPL-3"
 SLOT="0"
 KEYWORDS="~amd64"
 
+PATCHES=(
+	# Run as a wlr-layer-shell surface with keyboard interactivity disabled
+	"${FILESDIR}/${P}-layer-shell.patch"
+)
+
 # dev-python/evdev provides the uinput backend (python-uinput is not packaged);
 # the application itself reads Hunspell dictionaries directly, so no
 # app-text/hunspell runtime dependency is needed (only dictionary data).
@@ -21,6 +26,7 @@ RDEPEND="
 	dev-libs/libayatana-appindicator
 	dev-python/evdev
 	dev-python/pygobject:3
+	gui-libs/gtk-layer-shell[introspection]
 	x11-libs/gtk+:3[introspection]
 "
 DEPEND=""

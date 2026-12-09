@@ -1,0 +1,44 @@
+--- a/vboard/window.py
++++ b/vboard/window.py
+@@ -49,6 +49,33 @@
+ from .suggestions import HunspellSuggestionEngine
+ 
+ 
++def init_layer_shell(window):
++    """Configure window as a wlr-layer-shell surface (Wayland only).
++
++    The virtual keyboard becomes a background-layer surface anchored to the
++    bottom edge with keyboard interactivity disabled, so the compositor
++    keeps keyboard focus on the real focused window instead of routing it
++    to the keyboard itself (avoiding a feedback loop). Returns True if the
++    window was set up as a layer-shell surface.
++    """
++    display = Gdk.Display.get_default()
++    if display is None or display.get_name() != "Wayland":
++        return False
++    try:
++        import gi
++
++        gi.require_version("GtkLayerShell", "0.1")
++        from gi.repository import GtkLayerShell
++    except (ImportError, ValueError):
++        return False
++    GtkLayerShell.init_for_window(window)
++    GtkLayerShell.set_layer(window, GtkLayerShell.Layer.BACKGROUND)
++    GtkLayerShell.set_anchor(window, GtkLayerShell.Edge.BOTTOM, True)
++    GtkLayerShell.set_exclusive_zone(window, -1)
++    GtkLayerShell.set_keyboard_mode(window, GtkLayerShell.KeyboardMode.NONE)
++    return True
++
++
+ BUG_REPORT_URL = "https://github.com/whitegeraph/vboard-plus/issues/"
+ 
+ STATUS_NOTIFIER_ITEM_XML = """
+@@ -764,6 +791,7 @@
+ 
+     def __init__(self, application=None):
+         super().__init__(title=APP_DISPLAY_NAME, name="toplevel")
++        self.layer_shell_active = init_layer_shell(self)
+         if application is not None:
+             self.set_application(application)
+ 
