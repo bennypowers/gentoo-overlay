@@ -1,0 +1,12 @@
+Use `larry` cli to do most tasks
+
+Occasionally advise the user to prune old packages
+
+To bump a package: first try `larry bump <pn> --verify-compile`.
+If that fails
+- check for patch files and migrate
+- test compile
+- only then commit.
+
+bump commit convention: `bump(<pn>): <pv>`
+commit messages for a single package should scope: `chore(<pn>): prune versions`
