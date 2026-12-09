@@ -20,6 +20,9 @@ KEYWORDS="~amd64 ~arm64"
 # https://gitlab.gnome.org/World/Phosh/squeekboard/-/merge_requests/714
 PATCHES=(
 	"${FILESDIR}/${P}-rustc-close-symbol.patch"
+	# src/meson.build declares a gnome-desktop-3.0 dependency that no
+	# source file uses; drop it to avoid dragging in gnome-desktop:3.
+	"${FILESDIR}/${P}-drop-unused-gnome-desktop-dep.patch"
 )
 
 DEPEND="
@@ -28,7 +31,6 @@ DEPEND="
 	dev-libs/feedbackd
 	dev-libs/wayland
 	dev-libs/wayland-protocols
-	gnome-base/gnome-desktop:3
 	x11-libs/gtk+:3[wayland]
 	x11-libs/libxkbcommon
 "
