@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>web@bennypowers.com</email>
+		<name>Benny Powers</name>
+	</maintainer>
+	<upstream>
+		<remote-id type="gitlab">World/Phosh/squeekboard</remote-id>
+		<bugs-to>https://gitlab.gnome.org/World/Phosh/squeekboard/-/issues</bugs-to>
+	</upstream>
+	<longdescription>
+		Squeekboard is a virtual keyboard supporting Wayland, built
+		primarily for the Librem 5 phone. It maps as a wlr-layer-shell
+		surface with keyboard interactivity none, so it works on
+		compositors such as niri without stealing keyboard focus.
+	</longdescription>
+</pkgmetadata>
