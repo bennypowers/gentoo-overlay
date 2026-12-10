@@ -139,7 +139,11 @@ _migraphx_install_py() {
 	# Keep the module in libdir: the exported cmake configs
 	# (migraphx-targets*.cmake) reference it there, and moving it breaks
 	# find_package() for every non-default build type. Symlink it into
-	# site-packages so `import migraphx` still works.
-	ln -s "/usr/$(get_libdir)/migraphx.cpython-${pyver}"*-linux-gnu.so \
-		"${ED}${sitedir}/" || die
+	# site-packages so `import migraphx` still works. Glob against ${ED},
+	# not the live system: the module exists in the image, maybe not yet
+	# on disk (a previous build may have moved it).
+	local mod
+	mod=("${ED}"/usr/$(get_libdir)/migraphx.cpython-${pyver}*"-linux-gnu.so)
+	[[ -e ${mod[0]} ]] || die "migraphx pybind module for ${EPYTHON} not found in libdir"
+	ln -s "/usr/$(get_libdir)/${mod[0]##*/}" "${ED}${sitedir}/" || die
 }
