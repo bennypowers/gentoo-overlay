@@ -1,3 +1,5 @@
+Don't simply default to packaging binaries for upstreams which ship a .deb, etc. Try to build from source.
+
 Use `larry` cli to do most tasks
 
 Occasionally advise the user to prune old packages
