@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>web@bennypowers.com</email>
+		<name>Benny Powers</name>
+	</maintainer>
+	<longdescription lang="en">
+		OmniSVG is a family of end-to-end multimodal SVG generation
+		models built on top of Qwen2.5-VL. It generates complex,
+		detailed SVGs from text prompts or raster images, from simple
+		icons to intricate illustrations. Accepted at NeurIPS 2025.
+		Provides the omnisvg CLI for text-to-SVG and image-to-SVG
+		generation; model weights are downloaded from Hugging Face.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">OmniSVG/OmniSVG</remote-id>
+	</upstream>
+</pkgmetadata>

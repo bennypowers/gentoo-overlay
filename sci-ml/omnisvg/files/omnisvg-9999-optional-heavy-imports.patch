@@ -1,0 +1,23 @@
+--- a/deepsvg/svglib/svg.py
++++ b/deepsvg/svglib/svg.py
+@@ -3,12 +3,18 @@
+ from xml.dom import expatbuilder
+ import torch
+ from typing import List, Union
+-import IPython.display as ipd
++try:
++    import IPython.display as ipd
++except ImportError:  # optional: only needed for in-notebook display
++    ipd = None
+ import cairosvg
+ from PIL import Image
+ import io
+ import os
+-from moviepy.editor import ImageClip, concatenate_videoclips, ipython_display
++try:
++    from moviepy.editor import ImageClip, concatenate_videoclips, ipython_display
++except ImportError:  # optional: only needed for SVG.animate()
++    ImageClip = concatenate_videoclips = ipython_display = None
+ import math
+ import random
+ import networkx as nx

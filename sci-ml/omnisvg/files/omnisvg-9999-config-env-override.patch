@@ -1,0 +1,11 @@
+--- a/inference.py
++++ b/inference.py
+@@ -20,7 +20,7 @@
+ from tokenizer import SVGTokenizer
+ 
+ # Load config
+-CONFIG_PATH = './config.yaml'
++CONFIG_PATH = os.environ.get('OMNISVG_CONFIG', './config.yaml')
+ with open(CONFIG_PATH, 'r') as f:
+     config = yaml.safe_load(f)
+ 
