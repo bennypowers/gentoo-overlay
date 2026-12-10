@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>web@bennypowers.com</email>
+		<name>Benny Powers</name>
+	</maintainer>
+	<longdescription lang="en">
+		Vision preprocessing utilities for Qwen vision-language models
+		(Qwen2-VL, Qwen2.5-VL, Qwen3-VL). Provides process_vision_info
+		and related helpers for handling images and video inputs with
+		the correct token counts. Used by sci-ml/omnisvg and other
+		Qwen-VL downstream projects.
+	</longdescription>
+	<upstream>
+		<remote-id type="pypi">qwen-vl-utils</remote-id>
+		<remote-id type="github">QwenLM/Qwen2-VL</remote-id>
+	</upstream>
+</pkgmetadata>

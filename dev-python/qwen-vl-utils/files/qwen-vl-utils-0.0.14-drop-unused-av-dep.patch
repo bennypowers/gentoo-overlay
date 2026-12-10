@@ -1,0 +1,15 @@
+Drop the "av" (PyAV) dependency. It is declared in pyproject.toml but
+never imported by qwen_vl_utils 0.0.14 (video support was removed; the
+module only imports requests, torch, torchvision, packaging, PIL, and
+numpy). PyAV is not packaged for Gentoo.
+
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -5,7 +5,6 @@
+ dependencies = [
+     "requests",
+     "pillow",
+-    "av",
+     "packaging",
+ ]
+ requires-python = ">= 3.8"
