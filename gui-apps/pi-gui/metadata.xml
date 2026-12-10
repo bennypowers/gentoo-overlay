@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>web@bennypowers.com</email>
+		<name>Benny Powers</name>
+	</maintainer>
+	<longdescription>
+		pi-gui is a Codex-style desktop shell for the pi coding agent. Run
+		agents in parallel threads, each in its own git worktree if you want
+		one. Review every change, run the tests in a real terminal, and ship
+		without leaving the window. Sessions, models, auth, and tools run
+		through the pi coding agent itself, so anything set up with the pi CLI
+		carries over. Built from source with electron-vite and run against the
+		system Electron runtime.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">minghinmatthewlam/pi-gui</remote-id>
+	</upstream>
+</pkgmetadata>
