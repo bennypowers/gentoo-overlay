@@ -143,7 +143,7 @@ _migraphx_install_py() {
 	# not the live system: the module exists in the image, maybe not yet
 	# on disk (a previous build may have moved it).
 	local mod
-	mod=("${ED}"/usr/$(get_libdir)/migraphx.cpython-${pyver}*"-linux-gnu.so)
+	mod=("${ED}"/usr/$(get_libdir)/migraphx.cpython-${pyver}*-linux-gnu.so)
 	[[ -e ${mod[0]} ]] || die "migraphx pybind module for ${EPYTHON} not found in libdir"
 	ln -s "/usr/$(get_libdir)/${mod[0]##*/}" "${ED}${sitedir}/" || die
 }
