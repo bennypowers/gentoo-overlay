@@ -45,7 +45,6 @@ RDEPEND="
 	sys-apps/util-linux
 	x11-misc/xdg-utils
 "
-DEPEND=""
 BDEPEND=">=net-libs/nodejs-22"
 
 src_prepare() {
@@ -77,6 +76,12 @@ src_install() {
 
 	insinto "/usr/$(get_libdir)"
 	doins -r "${WORKDIR}/${PN}"
+
+	# doins drops the exec bit; esbuild is spawned as a subprocess.
+	exeinto "/usr/$(get_libdir)/${PN}/node_modules/@esbuild/linux-x64/bin"
+	doexe "${WORKDIR}/${PN}/node_modules/@esbuild/linux-x64/bin/esbuild"
+	exeinto "/usr/$(get_libdir)/${PN}/node_modules/esbuild/bin"
+	doexe "${WORKDIR}/${PN}/node_modules/esbuild/bin/esbuild"
 
 	# amd64-only package: the arm64 pi-tui prebuild is dead weight and its
 	# soname scan is unresolvable on this arch.

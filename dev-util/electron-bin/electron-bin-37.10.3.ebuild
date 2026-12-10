@@ -23,6 +23,11 @@ S="${WORKDIR}"
 src_install() {
 	insinto "/usr/$(get_libdir)/electron-bin"
 	doins -r .
+
+	# doins drops the exec bit; the runtime and its helpers must stay executable.
+	exeinto "/usr/$(get_libdir)/electron-bin"
+	doexe electron chrome-sandbox chrome_crashpad_handler
+
 	dosym "../$(get_libdir)/electron-bin/electron" /usr/bin/electron
 }
 
