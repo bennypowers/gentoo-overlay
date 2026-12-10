@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>web@bennypowers.com</email>
+		<name>Benny Powers</name>
+	</maintainer>
+	<longdescription>
+		Electron is a framework for building desktop applications with web
+		technologies. This package installs the official prebuilt runtime;
+		applications build their own code from source and run against it.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">electron/electron</remote-id>
+	</upstream>
+</pkgmetadata>
