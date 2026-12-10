@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>web@bennypowers.com</email>
+		<name>Benny Powers</name>
+	</maintainer>
+	<longdescription lang="en">
+		ONNX Runtime plugin execution providers for AMD GPUs, implementing
+		the ORT plugin EP ABI (>= 1.24). Provides the AMDGPU execution
+		provider with selectable MIGraphX and HIP backends, loaded at
+		runtime by ONNX Runtime (no ORT rebuild required). A python shim
+		(onnxruntime_ep_amdgpu) registers the provider on import.
+	</longdescription>
+	<upstream>
+		<remote-id type="github">onnxruntime/onnxruntime-ep-amdgpu</remote-id>
+	</upstream>
+</pkgmetadata>
