@@ -136,6 +136,10 @@ _migraphx_install_py() {
 	pyver="${pyver/./}"
 	local sitedir="$(python_get_sitedir)"
 	dodir "${sitedir}"
-	mv "${ED}/usr/$(get_libdir)/migraphx.cpython-${pyver}"*-linux-gnu.so \
+	# Keep the module in libdir: the exported cmake configs
+	# (migraphx-targets*.cmake) reference it there, and moving it breaks
+	# find_package() for every non-default build type. Symlink it into
+	# site-packages so `import migraphx` still works.
+	ln -s "/usr/$(get_libdir)/migraphx.cpython-${pyver}"*-linux-gnu.so \
 		"${ED}${sitedir}/" || die
 }
