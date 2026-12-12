@@ -98,7 +98,6 @@ src_configure() {
 		# rpm query causes sandbox violations when app-arch/rpm is installed
 		-DMIGRAPHX_PACKAGE_BACKEND=default
 		-DAMDGPU_TARGETS="$(get_amdgpu_flags)"
-		-DCMAKE_INSTALL_INCLUDEDIR="include/migraphx"
 		-DMIGRAPHX_ENABLE_PYTHON="$(usex python ON OFF)"
 		# amdmlss (rocMLIR's replacement) is not packaged
 		-DMIGRAPHX_USE_AMDMLSS=OFF
