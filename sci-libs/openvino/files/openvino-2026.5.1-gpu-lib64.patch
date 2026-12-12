@@ -1,0 +1,13 @@
+diff --git a/src/plugins/intel_gpu/thirdparty/CMakeLists.txt b/src/plugins/intel_gpu/thirdparty/CMakeLists.txt
+index fb0df5b..10812de 100644
+--- a/src/plugins/intel_gpu/thirdparty/CMakeLists.txt
++++ b/src/plugins/intel_gpu/thirdparty/CMakeLists.txt
+@@ -142,7 +142,7 @@ if(ENABLE_ONEDNN_FOR_GPU)
+         set(onednn_gpu_lib "${CMAKE_STATIC_LIBRARY_PREFIX}${onednn_lib_name}${CMAKE_STATIC_LIBRARY_SUFFIX}")
+         # This twin's own library: everything below builds, links and installs THIS path, so it
+         # must stay local - sharing it across twins would link one runtime against the other's.
+-        set(onednn_lib_path "${ONEDNN_INSTALL_DIR}/lib/${onednn_gpu_lib}")
++        set(onednn_lib_path "${ONEDNN_INSTALL_DIR}/${CMAKE_INSTALL_LIBDIR}/${onednn_gpu_lib}")
+         # ONEDNN_GPU_LIB_PATH escapes to src/cmake/openvino.cmake (OpenVINOConfig PATH_VARS) so it
+         # must be cached, and it names one library: publish the default twin's, the one whose name
+         # DNNL_GPU_LIBRARY_NAME carries, rather than whichever call ran last.
