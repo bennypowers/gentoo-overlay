@@ -39,11 +39,17 @@ RDEPEND="
 		media-gfx/cairosvg[${PYTHON_USEDEP}]
 	')
 	dev-python/qwen-vl-utils[${PYTHON_SINGLE_USEDEP}]
+	sci-ml/accelerate[${PYTHON_SINGLE_USEDEP}]
 	sci-ml/huggingface_hub[${PYTHON_SINGLE_USEDEP}]
 	sci-ml/pytorch[${PYTHON_SINGLE_USEDEP}]
 	sci-ml/torchvision[${PYTHON_SINGLE_USEDEP}]
 	sci-ml/transformers[${PYTHON_SINGLE_USEDEP}]
 "
+# decoder.py loads Qwen2.5-VL with device_map="auto", which transformers
+# hard-requires accelerate for. transformers only pulls it under its own
+# `torch` USE flag (off here), and upstream's requirements.txt predates
+# that, so declare it explicitly or depclean eats it (2026-12-12: missing
+# accelerate made omnisvg-server exit prematurely at model load).
 DEPEND="${RDEPEND}"
 
 PATCHES=(
