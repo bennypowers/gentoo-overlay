@@ -19,6 +19,11 @@ RESTRICT="!test? ( test )"
 # milkdrop tracks projectM git master (it needs commits not yet in a
 # release), so depend on the live libprojectm. Once a projectM 4.x
 # release contains them, relax this to the slot-4 release version.
+#
+# libprojectm MUST be built with GLES support (the gles2-only USE on
+# Gentoo): milkdrop renders through a GLES context - its blit shaders
+# are "#version 300 es" - and a desktop-GL libprojectM build rejects
+# that context at projectm_create() time ("Wrong API: GLES").
 RDEPEND="
 	=media-libs/libprojectm-9999:4=
 	gui-libs/gtk:4=
