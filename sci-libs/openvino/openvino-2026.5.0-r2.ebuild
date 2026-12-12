@@ -262,4 +262,3 @@ src_install() {
 
 	use python && python_optimize
 }
-P=-
