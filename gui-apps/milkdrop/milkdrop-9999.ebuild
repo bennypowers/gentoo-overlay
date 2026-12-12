@@ -29,7 +29,7 @@ RESTRICT="!test? ( test )"
 #
 #   media-libs/libprojectm gles2-only
 RDEPEND="
-	=media-libs/libprojectm-9999:4=
+	=media-libs/libprojectm-9999:4=[gles2-only]
 	gui-libs/gtk:4=
 	gui-libs/libadwaita:1=
 	media-video/pipewire
@@ -43,6 +43,20 @@ BDEPEND="
 "
 
 src_configure() {
+	# ES is a hard requirement (see comment above), but classic portage does
+	# not enforce USE flags on dep atoms, so bite here instead of letting
+	# milkdrop die at runtime with "Wrong API: GLES": check the USE of the
+	# libprojectM that owns the library the linker will use. Dependencies
+	# are merged before this package, so the vdb reflects this transaction.
+	local so="${EPREFIX}/usr/$(get_libdir)/libprojectM-4.so.4"
+	local db
+	for db in /var/db/pkg/media-libs/libprojectm-*/; do
+		if [[ -f ${db}CONTENTS ]] && grep -qsF "${so}" "${db}CONTENTS"; then
+			grep -qw gles2-only "${db}USE" || die \
+				"libprojectM is built without GLES; rebuild it with: echo 'media-libs/libprojectm gles2-only' > /etc/portage/package.use/libprojectm && emerge -1 media-libs/libprojectm"
+		fi
+	done
+
 	local mycmakeargs=(
 		-DMILKDROP_TESTS=$(usex test)
 	)
