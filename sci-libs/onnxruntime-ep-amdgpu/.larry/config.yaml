@@ -1,0 +1,4 @@
+upstream:
+  # Commit-pinned snapshot: upstream has no releases or tags yet
+  # (see the ebuild header). Bump by moving COMMIT manually.
+  check: false

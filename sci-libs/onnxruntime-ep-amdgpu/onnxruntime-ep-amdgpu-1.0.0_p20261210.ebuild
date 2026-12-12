@@ -45,7 +45,7 @@ RDEPEND="
 DEPEND="${RDEPEND}"
 BDEPEND="
 	>=dev-build/cmake-4.2
-	sys-apps/patch
+	sys-devel/patch
 "
 
 pkg_setup() {
