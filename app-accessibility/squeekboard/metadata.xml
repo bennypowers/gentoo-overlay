@@ -6,7 +6,7 @@
 		<name>Benny Powers</name>
 	</maintainer>
 	<upstream>
-		<remote-id type="gitlab">World/Phosh/squeekboard</remote-id>
+		<remote-id type="gitlab">gitlab.gnome.org/World/Phosh/squeekboard</remote-id>
 		<remote-id type="github">PhoshMobi/squeekboard</remote-id>
 		<bugs-to>https://gitlab.gnome.org/World/Phosh/squeekboard/-/issues</bugs-to>
 	</upstream>
