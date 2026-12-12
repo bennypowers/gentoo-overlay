@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>web@bennypowers.com</email>
+		<name>Benny Powers</name>
+	</maintainer>
+	<upstream>
+		<remote-id type="github">bennypowers/milkdrop</remote-id>
+		<bugs-to>https://github.com/bennypowers/milkdrop/issues</bugs-to>
+	</upstream>
+	<longdescription>
+		milkdrop is a MilkDrop-compatible music visualizer: it renders
+		projectM presets under a GTK4/libadwaita shell, driven by
+		PipeWire audio capture. Presets can be advanced, randomized and
+		favorited; favourites live in the preset browser and can scope
+		projectM's auto-advance.
+	</longdescription>
+</pkgmetadata>
