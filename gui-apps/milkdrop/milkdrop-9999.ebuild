@@ -23,7 +23,11 @@ RESTRICT="!test? ( test )"
 # libprojectm MUST be built with GLES support (the gles2-only USE on
 # Gentoo): milkdrop renders through a GLES context - its blit shaders
 # are "#version 300 es" - and a desktop-GL libprojectM build rejects
-# that context at projectm_create() time ("Wrong API: GLES").
+# that context at projectm_create() time ("Wrong API: GLES"). ES is
+# a hard requirement, not a variant, but portage cannot express
+# "dependency must have USE X", so it lives in package.use:
+#
+#   media-libs/libprojectm gles2-only
 RDEPEND="
 	=media-libs/libprojectm-9999:4=
 	gui-libs/gtk:4=
