@@ -12,3 +12,6 @@ If that fails
 
 bump commit convention: `bump(<pn>): <pv>`
 commit messages for a single package should scope: `chore(<pn>): prune versions`
+
+Before committing ebuild or metadata.xml changes, run `larry validate <cat/pn>`.
+Fix every ERROR; for WARNs add a remote-id or set `upstream.check: false`.
