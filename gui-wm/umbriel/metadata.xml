@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>web@bennypowers.com</email>
+		<name>Benny Powers</name>
+	</maintainer>
+	<upstream>
+		<remote-id type="github">noctalia-dev/umbriel</remote-id>
+		<bugs-to>https://github.com/noctalia-dev/umbriel/issues</bugs-to>
+	</upstream>
+	<longdescription>
+		Umbriel is a Wayland compositor designed for daily use, with
+		scrolling, dwindle, master, and stacking layouts, per-output
+		workspaces, window rules, blur, shadows, and fluid animations.
+		It is built on wlroots and developed by the Noctalia project.
+	</longdescription>
+	<use>
+		<flag name="screencast">Pull in
+			<pkg>sys-apps/xdg-desktop-portal-umbriel</pkg> for ScreenCast,
+			Screenshot, and InputCapture portal support</flag>
+	</use>
+</pkgmetadata>
