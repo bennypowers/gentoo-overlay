@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>web@bennypowers.com</email>
+		<name>Benny Powers</name>
+	</maintainer>
+	<upstream>
+		<remote-id type="github">noctalia-dev/xdg-desktop-portal-umbriel</remote-id>
+		<bugs-to>https://github.com/noctalia-dev/xdg-desktop-portal-umbriel/issues</bugs-to>
+	</upstream>
+	<longdescription>
+		XDG Desktop Portal backend for the Umbriel compositor, providing
+		ScreenCast, Screenshot, GlobalShortcuts, and InputCapture portal
+		interfaces, plus the noctalia-ui share picker and the global
+		shortcuts editor.
+	</longdescription>
+	<use>
+		<flag name="picker">Build the noctalia-ui share picker and the
+			umbriel-global-shortcuts-editor</flag>
+	</use>
+</pkgmetadata>
