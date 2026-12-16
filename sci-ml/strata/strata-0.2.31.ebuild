@@ -80,8 +80,13 @@ src_prepare() {
 	cmake_src_prepare
 
 	# LLVM >= 23 retyped the gfx12/gfx11 bf16 WMMA builtins to take i16 (short) vectors instead
-	# of __bf16; bit-cast the fragments so the intrinsic accepts them. The f16 variants are unaffected.
-	eapply "${FILESDIR}/strata-llvm23-wmma-bf16-vector.patch"
+	# of __bf16; switch the fragment type aliases so the intrinsics accept them directly.
+	find "${S}/engine" \( -name '*.cu' -o -name '*.hip.h' -o -name '*.hpp' -o -name '*.inc' \) \
+		-exec sed -i \
+			-e 's/__bf16 __attribute__((ext_vector_type(/short __attribute__((ext_vector_type(/g' \
+			-e 's/__bf16  *\([a-zA-Z_][a-zA-Z_0-9]*\)  *__attribute__((ext_vector_type(/short \1 __attribute__((ext_vector_type(/g' \
+			-e 's/(__bf16) 0\.0f/(short) 0/g' \
+		{} +
 
 	# Under a portage install, portage — not strata's self-updater — owns engine updates. The
 	# launcher sets STRATA_PACKAGE_MANAGED=1; this makes the installed strata_cli honor it.
