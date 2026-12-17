@@ -56,9 +56,9 @@ src_prepare() {
 	# LLVM >= 23 retyped the AMDGcn WMMA/fdot2 builtins: bf16 WMMA takes i16 vectors, f16 WMMA
 	# and fdot2 take _Float16 vectors, fdot2_f32_bf16 takes i16 vectors. Several kernel-library
 	# call sites still pass __bf16/__fp16 vectors; bit-cast them at the builtin. Most 2.9.0
-	# call sites already use short/_Float16 fragment types; the rest are here. Unversioned name:
-	# larry carries it across bumps. Drop on the next upstream release.
-	eapply "${FILESDIR}/llvm23-kernel-wmma-fdot2.patch"
+	# call sites already use short/_Float16 fragment types; the rest are here. Pinned copy:
+	# the unversioned llvm23-kernel-wmma-fdot2.patch tracks the newest version instead.
+	eapply "${FILESDIR}/${P}-llvm23-kernel-wmma-fdot2.patch"
 }
 
 src_configure() {

@@ -1,7 +1,8 @@
-diff -ruN a/kernelcommon/rad_gpu_wmma_gfx11.h b/kernelcommon/rad_gpu_wmma_gfx11.h
+diff --git a/kernelcommon/rad_gpu_wmma_gfx11.h b/kernelcommon/rad_gpu_wmma_gfx11.h
+index ce3fe01..c2b710f 100644
 --- a/kernelcommon/rad_gpu_wmma_gfx11.h
 +++ b/kernelcommon/rad_gpu_wmma_gfx11.h
-@@ -62,11 +62,16 @@
+@@ -62,11 +62,16 @@ __device__ __forceinline__ int d_row(int lane, int e) { return 2 * e + (lane >>
  __device__ __forceinline__ int half(int lane) { return lane >> 4; }
  
  // ---- the instruction ----------------------------------------------------------
@@ -20,10 +21,11 @@ diff -ruN a/kernelcommon/rad_gpu_wmma_gfx11.h b/kernelcommon/rad_gpu_wmma_gfx11.
  }
  
  // ---- building a fragment ------------------------------------------------------
-diff -ruN a/libhalo/halo_attn_decode_h256_gqa6.hip b/libhalo/halo_attn_decode_h256_gqa6.hip
+diff --git a/libhalo/halo_attn_decode_h256_gqa6.hip b/libhalo/halo_attn_decode_h256_gqa6.hip
+index 9ccac52..daa7bac 100644
 --- a/libhalo/halo_attn_decode_h256_gqa6.hip
 +++ b/libhalo/halo_attn_decode_h256_gqa6.hip
-@@ -705,9 +705,11 @@
+@@ -705,9 +705,11 @@ void halo_attn_decode_body(const HaloArgs& a, int splits)
                  for (int e = 0; e < 8; e += 2) pw[e >> 1] = D::pk(pf[e], pf[e + 1]);
                  if (DOT2) {
                      const v2hf_dt one = {(__fp16)1.0f, (__fp16)1.0f};
@@ -36,26 +38,28 @@ diff -ruN a/libhalo/halo_attn_decode_h256_gqa6.hip b/libhalo/halo_attn_decode_h2
                  }
                  // P's sixteen keys are one parity a lane, so the 16-consecutive-key B fragment is
                  // assembled across the half-pair (halo_dt16.h's p16w).
-diff -ruN a/libhalo/halo_attn_dense_bf16.hip b/libhalo/halo_attn_dense_bf16.hip
+diff --git a/libhalo/halo_attn_dense_bf16.hip b/libhalo/halo_attn_dense_bf16.hip
+index dd66795..e69f6a6 100644
 --- a/libhalo/halo_attn_dense_bf16.hip
 +++ b/libhalo/halo_attn_dense_bf16.hip
-@@ -267,9 +267,11 @@
-                 pw[e >> 1] = D::pk(ex2(sc[e] + soff), ex2(sc[e + 1] + soff));
-             // Row sum from the packed P, so the denominator matches the values P.V used.
-             const v2hf_dt one = {(__fp16)1.0f, (__fp16)1.0f};
-+            // LLVM >= 23 retyped fdot2 to take _Float16 vectors.
-+            typedef _Float16 fd_h2 __attribute__((ext_vector_type(2)));
-             #pragma unroll
-             for (int e = 0; e < 4; ++e)
--                l_i = __builtin_amdgcn_fdot2(__builtin_bit_cast(v2hf_dt, pw[e]), one, l_i, false);
-+                l_i = __builtin_amdgcn_fdot2(__builtin_bit_cast(fd_h2, pw[e]), __builtin_bit_cast(fd_h2, one), l_i, false);
-             uint32_t pw16[8];
-             p16w<D>(pw, pw16);
-             const frag16 p16 = D::mk(pw16);
-diff -ruN a/libhalo/halo_attn_paged_window.hip b/libhalo/halo_attn_paged_window.hip
+@@ -271,9 +271,11 @@ void halo_attn_dense_kernel(const uint16_t* __restrict__ gq, const uint16_t* __r
+                     pw[e >> 1] = D::pk(ex2(sc[e] + soff), ex2(sc[e + 1] + soff));
+                 // Row sum from the packed P, so the denominator matches the values P.V used.
+                 const v2hf_dt one = {(__fp16)1.0f, (__fp16)1.0f};
++                // LLVM >= 23 retyped fdot2 to take _Float16 vectors.
++                typedef _Float16 fd_h2 __attribute__((ext_vector_type(2)));
+                 #pragma unroll
+                 for (int e = 0; e < 4; ++e)
+-                    l_i = __builtin_amdgcn_fdot2(__builtin_bit_cast(v2hf_dt, pw[e]), one, l_i,
++                    l_i = __builtin_amdgcn_fdot2(__builtin_bit_cast(fd_h2, pw[e]), __builtin_bit_cast(fd_h2, one), l_i,
+                                                  false);
+                 uint32_t pw16[8];
+                 p16w<D>(pw, pw16);
+diff --git a/libhalo/halo_attn_paged_window.hip b/libhalo/halo_attn_paged_window.hip
+index 41d15f4..5914a2f 100644
 --- a/libhalo/halo_attn_paged_window.hip
 +++ b/libhalo/halo_attn_paged_window.hip
-@@ -976,9 +976,11 @@
+@@ -976,9 +976,11 @@ __global__ __launch_bounds__(kWThreads) void attn_wmma_kernel(AttnArgs A) {
          l *= corr;
          {
              const v2hf_dt one = {(__fp16)1.0f, (__fp16)1.0f};
@@ -68,10 +72,11 @@ diff -ruN a/libhalo/halo_attn_paged_window.hip b/libhalo/halo_attn_paged_window.
          }
          m = mn;
          /* The int8 cache: a key's row of V codes enters at its probability times its V scale,
-diff -ruN a/libhalo/halo_attn_prefill_h256_gqa6.hip b/libhalo/halo_attn_prefill_h256_gqa6.hip
+diff --git a/libhalo/halo_attn_prefill_h256_gqa6.hip b/libhalo/halo_attn_prefill_h256_gqa6.hip
+index 8330fab..dde0d94 100644
 --- a/libhalo/halo_attn_prefill_h256_gqa6.hip
 +++ b/libhalo/halo_attn_prefill_h256_gqa6.hip
-@@ -782,9 +782,11 @@
+@@ -787,9 +787,11 @@ void halo_attn_prefill_kernel(const HaloArgs a)
                  if (DOT2) {
                      typedef __fp16 v2hf_attn __attribute__((ext_vector_type(2)));
                      const v2hf_attn one = {(__fp16)1.0f, (__fp16)1.0f};
@@ -84,10 +89,11 @@ diff -ruN a/libhalo/halo_attn_prefill_h256_gqa6.hip b/libhalo/halo_attn_prefill_
                  }
                  // The P fragment's element e is key e, but this lane's eight values are keys
                  // 2e + (lane >> 4): interleave the half-pair's copies into key order.
-diff -ruN a/libhalo/halo_attn_vit_h72_bf16.hip b/libhalo/halo_attn_vit_h72_bf16.hip
+diff --git a/libhalo/halo_attn_vit_h72_bf16.hip b/libhalo/halo_attn_vit_h72_bf16.hip
+index 81f6c3b..c26646a 100644
 --- a/libhalo/halo_attn_vit_h72_bf16.hip
 +++ b/libhalo/halo_attn_vit_h72_bf16.hip
-@@ -340,9 +340,11 @@
+@@ -340,9 +340,11 @@ void halo_attn_vit_kernel(const uint16_t* __restrict__ gq, const uint16_t* __res
                  for (int e = 0; e < 8; e += 2) pw[e >> 1] = D::pk(pv[e], pv[e + 1]);
                  if (DOT2) {
                      const v2hf_dt one = {(__fp16)1.0f, (__fp16)1.0f};
@@ -100,7 +106,8 @@ diff -ruN a/libhalo/halo_attn_vit_h72_bf16.hip b/libhalo/halo_attn_vit_h72_bf16.
                                                          l_i[b], false);
                  }
                  // Lane (c,h) holds keys 2e+h of query c: the sixteen-consecutive-key P fragment is
-diff -ruN a/libhalo/halo_gemm_bf16_nt_m16.hip b/libhalo/halo_gemm_bf16_nt_m16.hip
+diff --git a/libhalo/halo_gemm_bf16_nt_m16.hip b/libhalo/halo_gemm_bf16_nt_m16.hip
+index 837543e..d91d5a6 100644
 --- a/libhalo/halo_gemm_bf16_nt_m16.hip
 +++ b/libhalo/halo_gemm_bf16_nt_m16.hip
 @@ -29,7 +29,8 @@
@@ -113,10 +120,11 @@ diff -ruN a/libhalo/halo_gemm_bf16_nt_m16.hip b/libhalo/halo_gemm_bf16_nt_m16.hi
  
  template <int MT, int TEMPORAL>
  __device__ __forceinline__ void halo_gemm_bf16_nt_m16_kernel_body(
-diff -ruN a/libhalo/halo_router_gemm_scatter.hip b/libhalo/halo_router_gemm_scatter.hip
+diff --git a/libhalo/halo_router_gemm_scatter.hip b/libhalo/halo_router_gemm_scatter.hip
+index d8a816f..e5c022c 100644
 --- a/libhalo/halo_router_gemm_scatter.hip
 +++ b/libhalo/halo_router_gemm_scatter.hip
-@@ -148,7 +148,8 @@
+@@ -148,7 +148,8 @@ __device__ __forceinline__ v8f rg_item(const uint16_t* __restrict__ A,
   * row's data (no read past A) and dropped, and a narrower MT is what keeps M = 1 from paying for
   * sixteen rows. One item is one (column, split); its partials land in MT floats of LDS, not 256.
   */
@@ -126,10 +134,11 @@ diff -ruN a/libhalo/halo_router_gemm_scatter.hip b/libhalo/halo_router_gemm_scat
  
  template <int MT, int R>
  __device__ __forceinline__ void rg_m16_batch(const uint16_t* __restrict__ A,
-diff -ruN a/libhalo/halo_sam_attn_bf16.hip b/libhalo/halo_sam_attn_bf16.hip
+diff --git a/libhalo/halo_sam_attn_bf16.hip b/libhalo/halo_sam_attn_bf16.hip
+index 456aa9b..b2dae09 100644
 --- a/libhalo/halo_sam_attn_bf16.hip
 +++ b/libhalo/halo_sam_attn_bf16.hip
-@@ -521,9 +521,11 @@
+@@ -521,9 +521,11 @@ __global__ __launch_bounds__(NQB * 32) void sam_attn_wmma_kernel(
              for (int e = 0; e < 8; e += 2)
                  pw[e >> 1] = D::pk(ex2(sc[e] + soff), ex2(sc[e + 1] + soff));
              const v2hf_dt one = {(__fp16)1.0f, (__fp16)1.0f};
@@ -142,10 +151,11 @@ diff -ruN a/libhalo/halo_sam_attn_bf16.hip b/libhalo/halo_sam_attn_bf16.hip
              uint32_t pw16[8];
              p16w<D>(pw, pw16);
              const frag16 p16 = D::mk(pw16);
-diff -ruN a/libhalo/halo_vsa.hip b/libhalo/halo_vsa.hip
+diff --git a/libhalo/halo_vsa.hip b/libhalo/halo_vsa.hip
+index 985a7cd..25da51e 100644
 --- a/libhalo/halo_vsa.hip
 +++ b/libhalo/halo_vsa.hip
-@@ -803,9 +803,11 @@
+@@ -803,9 +803,11 @@ void vsa_attn_kernel(
                  pw[e >> 1] = D::pk(ex2(a0), ex2(a1));
              }
              const v2hf_dt one = {(__fp16)1.0f, (__fp16)1.0f};
@@ -158,10 +168,11 @@ diff -ruN a/libhalo/halo_vsa.hip b/libhalo/halo_vsa.hip
              // Keys mt*16 + 2e + h are this lane's; the P fragment of the WMMA wants them in
              // order, so the half-pair is interleaved (halo_dt16.h's p16w).
              uint32_t pw16[8];
-diff -ruN a/libr3d/r3d_attn_decode_h256.hip b/libr3d/r3d_attn_decode_h256.hip
+diff --git a/libr3d/r3d_attn_decode_h256.hip b/libr3d/r3d_attn_decode_h256.hip
+index 04e2de2..4d88639 100644
 --- a/libr3d/r3d_attn_decode_h256.hip
 +++ b/libr3d/r3d_attn_decode_h256.hip
-@@ -751,9 +751,11 @@
+@@ -751,9 +751,11 @@ void r3dh_attn_decode_body(const HaloArgs& a, int splits)
                  for (int e = 0; e < 8; e += 2) pw[e >> 1] = D::pk(pf[e], pf[e + 1]);
                  if (DOT2) {
                      const v2hf_dt one = {(__fp16)1.0f, (__fp16)1.0f};
@@ -174,10 +185,11 @@ diff -ruN a/libr3d/r3d_attn_decode_h256.hip b/libr3d/r3d_attn_decode_h256.hip
                  }
                  // P's sixteen keys are one parity a lane, so the 16-consecutive-key B fragment is
                  // assembled across the half-pair (r3dh_dt16.h's p16w).
-diff -ruN a/libr3d/r3d_attn_prefill_h256.hip b/libr3d/r3d_attn_prefill_h256.hip
+diff --git a/libr3d/r3d_attn_prefill_h256.hip b/libr3d/r3d_attn_prefill_h256.hip
+index d934725..5b8ee4d 100644
 --- a/libr3d/r3d_attn_prefill_h256.hip
 +++ b/libr3d/r3d_attn_prefill_h256.hip
-@@ -788,9 +788,11 @@
+@@ -788,9 +788,11 @@ void r3dh_attn_prefill_kernel(const HaloArgs a)
                  if (DOT2) {
                      typedef __fp16 v2hf_attn __attribute__((ext_vector_type(2)));
                      const v2hf_attn one = {(__fp16)1.0f, (__fp16)1.0f};
@@ -190,10 +202,11 @@ diff -ruN a/libr3d/r3d_attn_prefill_h256.hip b/libr3d/r3d_attn_prefill_h256.hip
                  }
                  // The P fragment's element e is key e, but this lane's eight values are keys
                  // 2e + (lane >> 4): interleave the half-pair's copies into key order.
-diff -ruN a/libr3d/r3d_codecs.h b/libr3d/r3d_codecs.h
+diff --git a/libr3d/r3d_codecs.h b/libr3d/r3d_codecs.h
+index 6a60430..b4f3aca 100644
 --- a/libr3d/r3d_codecs.h
 +++ b/libr3d/r3d_codecs.h
-@@ -336,7 +336,8 @@
+@@ -336,7 +336,8 @@ R3D_HD uint32_t i8x2_to_f16x2(uint32_t w) {
   * hardware's rounding. */
  R3D_HD float dot2_f16x2(uint32_t a, uint32_t b, float acc) {
  #if defined(__HIP_DEVICE_COMPILE__)
@@ -203,10 +216,11 @@ diff -ruN a/libr3d/r3d_codecs.h b/libr3d/r3d_codecs.h
      return __builtin_amdgcn_fdot2(__builtin_bit_cast(v2h, a), __builtin_bit_cast(v2h, b), acc,
                                    false);
  #else
-diff -ruN a/libr3d/r3dh_attn_window.hip b/libr3d/r3dh_attn_window.hip
+diff --git a/libr3d/r3dh_attn_window.hip b/libr3d/r3dh_attn_window.hip
+index be52126..b2e4ecf 100644
 --- a/libr3d/r3dh_attn_window.hip
 +++ b/libr3d/r3dh_attn_window.hip
-@@ -938,9 +938,11 @@
+@@ -938,9 +938,11 @@ __global__ __launch_bounds__(kWThreads) void attn_wmma_kernel(AttnArgs A) {
          l *= corr;
          {
              const v2hf_dt one = {(__fp16)1.0f, (__fp16)1.0f};
@@ -219,10 +233,11 @@ diff -ruN a/libr3d/r3dh_attn_window.hip b/libr3d/r3dh_attn_window.hip
          }
          m = mn;
          /* The int8 cache: a key's row of V codes enters at its probability times its V scale,
-diff -ruN a/libr3d/r3dh_router_gemm_scatter.hip b/libr3d/r3dh_router_gemm_scatter.hip
+diff --git a/libr3d/r3dh_router_gemm_scatter.hip b/libr3d/r3dh_router_gemm_scatter.hip
+index ad67140..e127bee 100644
 --- a/libr3d/r3dh_router_gemm_scatter.hip
 +++ b/libr3d/r3dh_router_gemm_scatter.hip
-@@ -163,7 +163,8 @@
+@@ -163,7 +163,8 @@ __device__ __forceinline__ v8f rg_item(const uint16_t* __restrict__ A,
   * row's data (no read past A) and dropped, and a narrower MT is what keeps M = 1 from paying for
   * sixteen rows. One item is one (column, split); its partials land in MT floats of LDS, not 256.
   */
@@ -232,10 +247,11 @@ diff -ruN a/libr3d/r3dh_router_gemm_scatter.hip b/libr3d/r3dh_router_gemm_scatte
  
  template <int MT>
  __device__ __forceinline__ void rg_m16_phase(const uint16_t* __restrict__ A,
-diff -ruN a/libr4d/r4d_attn_decode_h256_gqa6.hip b/libr4d/r4d_attn_decode_h256_gqa6.hip
+diff --git a/libr4d/r4d_attn_decode_h256_gqa6.hip b/libr4d/r4d_attn_decode_h256_gqa6.hip
+index 77ee527..1634435 100644
 --- a/libr4d/r4d_attn_decode_h256_gqa6.hip
 +++ b/libr4d/r4d_attn_decode_h256_gqa6.hip
-@@ -673,9 +673,11 @@
+@@ -745,9 +745,11 @@ void r4d_attn_decode_body(const R4DArgs& a, int splits)
                  for (int e = 0; e < 8; e += 2) pw[e >> 1] = D::pk(pf[e], pf[e + 1]);
                  if (DOT2) {
                      const v2hf one = {(__fp16)1.0f, (__fp16)1.0f};
@@ -248,26 +264,45 @@ diff -ruN a/libr4d/r4d_attn_decode_h256_gqa6.hip b/libr4d/r4d_attn_decode_h256_g
                  }
                  const uint2 lo  = make_uint2(pw[0], pw[1]);
                  const uint2 hi2 = make_uint2(pw[2], pw[3]);
-diff -ruN a/libr4d/r4d_attn_dense_bf16.hip b/libr4d/r4d_attn_dense_bf16.hip
+diff --git a/libr4d/r4d_attn_dense_bf16.hip b/libr4d/r4d_attn_dense_bf16.hip
+index d683626..abe4c13 100644
 --- a/libr4d/r4d_attn_dense_bf16.hip
 +++ b/libr4d/r4d_attn_dense_bf16.hip
-@@ -356,9 +356,11 @@
-                 pw[e >> 1] = D::pk(ex2(sc[e] + soff), ex2(sc[e + 1] + soff));
-             // Row sum from the packed P, so the denominator matches the values P.V used.
-             const v2hf one = {(__fp16)1.0f, (__fp16)1.0f};
+@@ -361,9 +361,11 @@ void r4d_attn_dense_kernel(const uint16_t* __restrict__ gq, const uint16_t* __re
+                     pw[e >> 1] = D::pk(ex2(sc[e] + soff), ex2(sc[e + 1] + soff));
+                 // Row sum from the packed P, so the denominator matches the values P.V used.
+                 const v2hf one = {(__fp16)1.0f, (__fp16)1.0f};
++                // LLVM >= 23 retyped fdot2 to take _Float16 vectors.
++                typedef _Float16 fd_h2 __attribute__((ext_vector_type(2)));
+                 #pragma unroll
+                 for (int e = 0; e < 4; ++e)
+-                    l_i = __builtin_amdgcn_fdot2(__builtin_bit_cast(v2hf, pw[e]), one, l_i, false);
++                    l_i = __builtin_amdgcn_fdot2(__builtin_bit_cast(fd_h2, pw[e]), __builtin_bit_cast(fd_h2, one), l_i, false);
+                 const frag16 p16 = D::mk(make_uint2(pw[0], pw[1]), make_uint2(pw[2], pw[3]));
+ 
+                 {
+diff --git a/libr4d/r4d_attn_embed_h64_bf16.hip b/libr4d/r4d_attn_embed_h64_bf16.hip
+index 1077ac7..37d44b5 100644
+--- a/libr4d/r4d_attn_embed_h64_bf16.hip
++++ b/libr4d/r4d_attn_embed_h64_bf16.hip
+@@ -260,9 +260,11 @@ void r4d_attn_embed_h64_kernel(
+                 for (int e = 0; e < 8; e += 2) pw[e >> 1] = D::pk(pv[e], pv[e + 1]);
+                 if (DOT2) {
+                     const v2hf one = {(__fp16)1.0f, (__fp16)1.0f};
 +                    // LLVM >= 23 retyped fdot2 to take _Float16 vectors.
 +                    typedef _Float16 fd_h2 __attribute__((ext_vector_type(2)));
-             #pragma unroll
-             for (int e = 0; e < 4; ++e)
--                l_i = __builtin_amdgcn_fdot2(__builtin_bit_cast(v2hf, pw[e]), one, l_i, false);
-+                l_i = __builtin_amdgcn_fdot2(__builtin_bit_cast(fd_h2, pw[e]), __builtin_bit_cast(fd_h2, one), l_i, false);
-             const frag16 p16 = D::mk(make_uint2(pw[0], pw[1]), make_uint2(pw[2], pw[3]));
- 
-             {
-diff -ruN a/libr4d/r4d_attn_prefill_h256_gqa6.hip b/libr4d/r4d_attn_prefill_h256_gqa6.hip
+                     #pragma unroll
+                     for (int e = 0; e < 4; ++e)
+-                        l_i[b] = __builtin_amdgcn_fdot2(__builtin_bit_cast(v2hf, pw[e]), one,
++                        l_i[b] = __builtin_amdgcn_fdot2(__builtin_bit_cast(fd_h2, pw[e]), __builtin_bit_cast(fd_h2, one),
+                                                         l_i[b], false);
+                 }
+                 p16[b] = D::mk(make_uint2(pw[0], pw[1]), make_uint2(pw[2], pw[3]));
+diff --git a/libr4d/r4d_attn_prefill_h256_gqa6.hip b/libr4d/r4d_attn_prefill_h256_gqa6.hip
+index 669386b..8554b3b 100644
 --- a/libr4d/r4d_attn_prefill_h256_gqa6.hip
 +++ b/libr4d/r4d_attn_prefill_h256_gqa6.hip
-@@ -794,9 +794,11 @@
+@@ -857,9 +857,11 @@ void r4d_attn_prefill_kernel(const R4DArgs a)
                  for (int e = 0; e < 8; e += 2) pw[e >> 1] = D::pk(pf[e], pf[e + 1]);
                  if (DOT2) {
                      const v2hf one = {(__fp16)1.0f, (__fp16)1.0f};
@@ -280,10 +315,11 @@ diff -ruN a/libr4d/r4d_attn_prefill_h256_gqa6.hip b/libr4d/r4d_attn_prefill_h256
                  }
                  const uint2 lo  = make_uint2(pw[0], pw[1]);
                  const uint2 hi2 = make_uint2(pw[2], pw[3]);
-diff -ruN a/libr4d/r4d_attn_usel.h b/libr4d/r4d_attn_usel.h
+diff --git a/libr4d/r4d_attn_usel.h b/libr4d/r4d_attn_usel.h
+index b81f868..79070a5 100644
 --- a/libr4d/r4d_attn_usel.h
 +++ b/libr4d/r4d_attn_usel.h
-@@ -575,9 +575,11 @@
+@@ -575,9 +575,11 @@ void r4d_attn_usel_kernel(const R4DArgs a, const R4DUsel u) {
          for (int e = 0; e < 8; e += 2) pw[e >> 1] = D::pk(ex2(sc[e] + off), ex2(sc[e + 1] + off));
          {
              const v2hf one = {(__fp16)1.0f, (__fp16)1.0f};
@@ -296,10 +332,11 @@ diff -ruN a/libr4d/r4d_attn_usel.h b/libr4d/r4d_attn_usel.h
          }
          const frag16 p16 = D::mk(make_uint2(pw[0], pw[1]), make_uint2(pw[2], pw[3]));
          const uint16_t* vbase = &vt[c * VSTR] + 8 * h;
-diff -ruN a/libr4d/r4d_attn_vit_h72_bf16.hip b/libr4d/r4d_attn_vit_h72_bf16.hip
+diff --git a/libr4d/r4d_attn_vit_h72_bf16.hip b/libr4d/r4d_attn_vit_h72_bf16.hip
+index 074a30c..ca52c27 100644
 --- a/libr4d/r4d_attn_vit_h72_bf16.hip
 +++ b/libr4d/r4d_attn_vit_h72_bf16.hip
-@@ -315,9 +315,11 @@
+@@ -315,9 +315,11 @@ void r4d_attn_vit_kernel(const uint16_t* __restrict__ gq, const uint16_t* __rest
                  for (int e = 0; e < 8; e += 2) pw[e >> 1] = D::pk(pv[e], pv[e + 1]);
                  if (DOT2) {
                      const v2hf one = {(__fp16)1.0f, (__fp16)1.0f};
@@ -312,10 +349,11 @@ diff -ruN a/libr4d/r4d_attn_vit_h72_bf16.hip b/libr4d/r4d_attn_vit_h72_bf16.hip
                                                          l_i[b], false);
                  }
                  // Lane (c,h) holds keys 8h+e of query c, which is already the B fragment of P^T.
-diff -ruN a/libr4d/r4d_ds41_ggml.hip b/libr4d/r4d_ds41_ggml.hip
+diff --git a/libr4d/r4d_ds41_ggml.hip b/libr4d/r4d_ds41_ggml.hip
+index b2d75cb..1ce5264 100644
 --- a/libr4d/r4d_ds41_ggml.hip
 +++ b/libr4d/r4d_ds41_ggml.hip
-@@ -1657,7 +1657,8 @@
+@@ -1726,7 +1726,8 @@ __device__ __forceinline__ void md_tail4(const uint8_t* wb, long long w_ld, int
   * Tables in LDS: IQ1_S 2048 x 8 bf16 (32 KiB); IQ2_XXS 256 x 8 bf16, then 128 sign masks (by the
   * seven stored sign bits, the eighth their parity: the xor of the eight signs as four bf16 pairs). */
  constexpr int kMddTab1 = 2048 * 16, kMddTab2 = 256 * 16 + 128 * 16;
@@ -325,7 +363,7 @@ diff -ruN a/libr4d/r4d_ds41_ggml.hip b/libr4d/r4d_ds41_ggml.hip
  
  __device__ __forceinline__ float mdd_dot2(uint32_t a, uint32_t b, float c) {
      return __builtin_amdgcn_fdot2_f32_bf16(__builtin_bit_cast(gg_bf16x2, a), __builtin_bit_cast(gg_bf16x2, b), c,
-@@ -2569,7 +2570,8 @@
+@@ -2668,7 +2669,8 @@ constexpr int kWmS = 128;            /* values a slab */
  constexpr int kWmXP = kWmS + 8;      /* bf16 a staged activation row: 272 bytes, rows 4 banks apart */
  constexpr int kWmBN = 256;           /* weight rows a block: 8 waves x 2 tiles of 16 */
  
@@ -335,10 +373,11 @@ diff -ruN a/libr4d/r4d_ds41_ggml.hip b/libr4d/r4d_ds41_ggml.hip
  typedef float gg_v8f __attribute__((ext_vector_type(8)));
  
  __device__ __forceinline__ gg_v8f gg_wmma(r4d_u32x4 a, r4d_u32x4 b, gg_v8f c) {
-diff -ruN a/libr4d/r4d_ds41_sparse.hip b/libr4d/r4d_ds41_sparse.hip
+diff --git a/libr4d/r4d_ds41_sparse.hip b/libr4d/r4d_ds41_sparse.hip
+index 8bb160c..6308ae0 100644
 --- a/libr4d/r4d_ds41_sparse.hip
 +++ b/libr4d/r4d_ds41_sparse.hip
-@@ -1418,7 +1418,8 @@
+@@ -1418,7 +1418,8 @@ __global__ __launch_bounds__(NT) void ds41_attn_dec_kernel(DsAttnArgs a) {
   * Not libref's bits: q.k products are exact but sum in WMMA order, the exponential is v_exp_f32
   * and the softmax online; the decode band keeps the exact kernels above. A key
   * with no entry reads a zero row and scores -inf (0 * NaN from a recycled slot would be NaN). */
@@ -348,10 +387,11 @@ diff -ruN a/libr4d/r4d_ds41_sparse.hip b/libr4d/r4d_ds41_sparse.hip
  typedef float ds_v8f __attribute__((ext_vector_type(8)));
  typedef short ds_v8s __attribute__((ext_vector_type(8)));
  typedef __attribute__((address_space(1))) ds_v8s ds_gv8s;
-diff -ruN a/libr4d/r4d_dt16.h b/libr4d/r4d_dt16.h
+diff --git a/libr4d/r4d_dt16.h b/libr4d/r4d_dt16.h
+index e914c38..a9f7ab8 100644
 --- a/libr4d/r4d_dt16.h
 +++ b/libr4d/r4d_dt16.h
-@@ -27,7 +27,10 @@
+@@ -27,7 +27,10 @@ template<> struct DT16<0> {                       // bf16: exponent range of f32
          u.w[0] = lo.x; u.w[1] = lo.y; u.w[2] = hi.x; u.w[3] = hi.y; return u.f;
      }
      __device__ __forceinline__ static v8f wmma(frag a, frag b, v8f c) {
@@ -363,7 +403,7 @@ diff -ruN a/libr4d/r4d_dt16.h b/libr4d/r4d_dt16.h
      }
      __device__ __forceinline__ static uint32_t pk(float x, float y) {
          return (uint32_t)f32_to_bf16(x) | ((uint32_t)f32_to_bf16(y) << 16);
-@@ -48,7 +51,10 @@
+@@ -48,7 +51,10 @@ template<> struct DT16<1> {                       // f16: 3 more mantissa bits,
          u.w[0] = lo.x; u.w[1] = lo.y; u.w[2] = hi.x; u.w[3] = hi.y; return u.f;
      }
      __device__ __forceinline__ static v8f wmma(frag a, frag b, v8f c) {
@@ -375,10 +415,11 @@ diff -ruN a/libr4d/r4d_dt16.h b/libr4d/r4d_dt16.h
      }
      __device__ __forceinline__ static uint32_t pk(float x, float y) {
          union { v2hf h; uint32_t u; } q; q.h = __builtin_amdgcn_cvt_pkrtz(x, y); return q.u;
-diff -ruN a/libr4d/r4d_gdn_wmma.h b/libr4d/r4d_gdn_wmma.h
+diff --git a/libr4d/r4d_gdn_wmma.h b/libr4d/r4d_gdn_wmma.h
+index a8cf7a3..2c6c72d 100644
 --- a/libr4d/r4d_gdn_wmma.h
 +++ b/libr4d/r4d_gdn_wmma.h
-@@ -96,7 +96,10 @@
+@@ -96,7 +96,10 @@ __device__ __forceinline__ v8bf fragT(const unsigned short* src, int pitch,
  }
  
  __device__ __forceinline__ v8f mma(v8bf a, v8bf b, v8f c) {
@@ -390,10 +431,11 @@ diff -ruN a/libr4d/r4d_gdn_wmma.h b/libr4d/r4d_gdn_wmma.h
  }
  
  // C[mt*16 .. ][nt*16 .. ] += A[M][KA] @ B[N][KA]^T over KSTEP 16-wide steps
-diff -ruN a/libr4d/r4d_ggml_wmma.hip b/libr4d/r4d_ggml_wmma.hip
+diff --git a/libr4d/r4d_ggml_wmma.hip b/libr4d/r4d_ggml_wmma.hip
+index 20ead5d..71dd2fe 100644
 --- a/libr4d/r4d_ggml_wmma.hip
 +++ b/libr4d/r4d_ggml_wmma.hip
-@@ -206,7 +206,11 @@
+@@ -206,7 +206,11 @@ __device__ __forceinline__ v8f iq2w_tile(const uint8_t* __restrict__ row,
                      a = *(const v4f*)(xr + b * 256 + u * 32 + s * 16 + h * 8);
                      if (dead) a = v4f{0.f, 0.f, 0.f, 0.f};
                  } else if (xr) a = *(const v4f*)(xr + b * 256 + u * 32 + s * 16 + h * 8);
@@ -406,7 +448,7 @@ diff -ruN a/libr4d/r4d_ggml_wmma.hip b/libr4d/r4d_ggml_wmma.hip
              }
  #pragma unroll
              for (int j = 0; j < MR; ++j) acc[j] = __builtin_fmaf(dd[j], db, acc[j]);
-@@ -529,7 +533,11 @@
+@@ -529,7 +533,11 @@ __global__ __launch_bounds__(kGwDxMaxNb * 32) void iq2w_moe_dx_kernel(const uint
                  const v4f bf = __builtin_bit_cast(v4f, bw);
                  v4f a = *(const v4f*)(xr + wave * 256 + u * 32 + s * 16 + h * 8);
                  if (dead) a = v4f{0.f, 0.f, 0.f, 0.f};
@@ -419,7 +461,20 @@ diff -ruN a/libr4d/r4d_ggml_wmma.hip b/libr4d/r4d_ggml_wmma.hip
              }
              if (h == 0) { s_dd[wave][u][c] = dd[0]; s_db[wave][u][c] = db; }
          }
-@@ -641,7 +649,10 @@
+@@ -621,7 +629,11 @@ __device__ __forceinline__ v8f iq2w_tile_lds(const uint8_t* __restrict__ row, co
+                 const v4f bf = __builtin_bit_cast(v4f, bw);
+                 v4f a = *(const v4f*)(xr + b * 256 + u * 32 + s * 16 + h * 8);
+                 if constexpr (DK) { if (dead) a = v4f{0.f, 0.f, 0.f, 0.f}; }
+-                dd = __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32_gfx12(a, bf, s ? dd : zero);
++                // LLVM >= 23 retyped the gfx12 bf16 WMMA builtin to take i16 vectors; a and bf
++                // carry the bf16 bit patterns in float-sized registers.
++                typedef short ggmlw3_i8 __attribute__((ext_vector_type(8)));
++                dd = __builtin_amdgcn_wmma_f32_16x16x16_bf16_w32_gfx12(
++                    __builtin_bit_cast(ggmlw3_i8, a), __builtin_bit_cast(ggmlw3_i8, bf), s ? dd : zero);
+             }
+ #pragma unroll
+             for (int j = 0; j < MR; ++j) acc[j] = __builtin_fmaf(dd[j], db, acc[j]);
+@@ -814,7 +826,10 @@ __global__ __launch_bounds__(KW * 32) void q8w_kernel(const uint8_t* __restrict_
                      const int m = t * 16 + c;
                      v4f a = {0.f, 0.f, 0.f, 0.f};
                      if (m < M) a = *(const v4f*)(x + (size_t)m * x_ld + k0);
@@ -431,10 +486,11 @@ diff -ruN a/libr4d/r4d_ggml_wmma.hip b/libr4d/r4d_ggml_wmma.hip
                  }
              }
  #pragma unroll
-diff -ruN a/libr4d/r4d_moe.hip b/libr4d/r4d_moe.hip
+diff --git a/libr4d/r4d_moe.hip b/libr4d/r4d_moe.hip
+index 769a316..14ae5b2 100644
 --- a/libr4d/r4d_moe.hip
 +++ b/libr4d/r4d_moe.hip
-@@ -1969,7 +1969,10 @@
+@@ -2921,7 +2921,10 @@ typedef __bf16 mb_v8bf __attribute__((ext_vector_type(8)));
  typedef float  mb_v8f  __attribute__((ext_vector_type(8)));
  
  __device__ __forceinline__ mb_v8f mb_mma(mb_v8bf a, mb_v8bf b, mb_v8f c) {
@@ -446,7 +502,7 @@ diff -ruN a/libr4d/r4d_moe.hip b/libr4d/r4d_moe.hip
  }
  
  /* A 16x16 bf16 operand fragment from an LDS tile whose row 0 is `tile`, advanced to the k step.
-@@ -3625,7 +3628,10 @@
+@@ -4797,7 +4800,10 @@ typedef float  rg_v8f  __attribute__((ext_vector_type(8)));
  typedef __attribute__((address_space(1))) const unsigned long long* rg_gu2;
  
  __device__ __forceinline__ rg_v8f rg_mma(rg_v8bf a, rg_v8bf b, rg_v8f c) {
@@ -458,10 +514,11 @@ diff -ruN a/libr4d/r4d_moe.hip b/libr4d/r4d_moe.hip
  }
  /* r4d_gemm_bf16_nt_m64.hip's fragU: k step `u` of a K-contiguous row, two runs of four. */
  __device__ __forceinline__ rg_v8bf rg_fragU(rg_gu2 p, int u) {
-diff -ruN a/libv20/v20_codecs.h b/libv20/v20_codecs.h
+diff --git a/libv20/v20_codecs.h b/libv20/v20_codecs.h
+index 9eccf52..532b8ca 100644
 --- a/libv20/v20_codecs.h
 +++ b/libv20/v20_codecs.h
-@@ -197,7 +197,8 @@
+@@ -297,7 +297,8 @@ V20_HD int32_t sdot4_i8x4(uint32_t a, uint32_t b, int32_t acc) {
  /* Hardware v_dot2_f32_f16 on gfx906: two f16 products accumulated into f32. */
  V20_HD float dot2_f16x2(uint32_t a, uint32_t b, float acc) {
  #if defined(__HIP_DEVICE_COMPILE__)
