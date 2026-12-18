@@ -85,7 +85,8 @@ RDEPEND="
 	dev-db/sqlite
 	dev-libs/icu
 	dev-libs/libedit
-	dev-libs/mimalloc
+	# Subslot tracks the major version; mimalloc-v3.patch is v3-specific.
+	dev-libs/mimalloc:=
 	dev-libs/openssl
 	dev-libs/simdjson
 	dev-libs/vma
