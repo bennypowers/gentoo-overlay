@@ -43,7 +43,10 @@ TAG="${PV%-r[0-9]*}"
 [[ "$TAG" =~ ^[0-9]+\.[0-9.]+$ ]] || die "cannot derive a tag from PV=$PV"
 
 # Overlay GitHub repo (owner/repo) from the git remote, for gh release calls.
-repo_url=$(git -C "$(dirname "$EBUILD")" remote get-url origin) \
+pkg_dir=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
+# larry passes EBUILD relative to the repo root, but cwd may differ; anchor it.
+[[ "$EBUILD" = /* ]] || EBUILD="$pkg_dir/$(basename "$EBUILD")"
+repo_url=$(git -C "$pkg_dir" remote get-url origin) \
 	|| die "cannot read git remote origin"
 REPO=$(printf '%s\n' "$repo_url" | sed -E 's#^git@[^:]+:##; s#^https?://[^/]+/##; s#\.git$##')
 [[ "$REPO" == */* ]] || die "cannot parse owner/repo from remote $repo_url"
