@@ -21,9 +21,11 @@
 #   3. On an llvm-libc pin change, rebuilds and uploads the headers tarball
 #      to the ladybird-llvm-libc-<sha7> release.
 #
-# The patches are unversioned in files/ and need no per-bump handling; larry
-# dry-runs them against the primary source after this script (its Prefetch
-# step). The tag — not a commit — is the identity: this is a tagged-alpha
+# The mimalloc patch is unversioned in files/ and needs no per-bump handling;
+# larry dry-runs it against the primary source after this script (its Prefetch
+# step). The config-only patches were pinned as *-2026.51.0.patch and are
+# inlined in src_prepare() from 2026.51.1 on, so they need no per-bump
+# handling either. The tag — not a commit — is the identity: this is a tagged-alpha
 # ebuild, not a nightly.
 #
 # Idempotent: rewrites lines only on change, uploads only missing assets.

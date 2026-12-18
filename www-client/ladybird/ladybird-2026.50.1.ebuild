@@ -67,10 +67,10 @@ KEYWORDS="~amd64"
 # Unversioned patch names so future bumps keep resolving; larry dry-runs
 # these against the primary source at prepare time (see .larry/prepare.sh).
 PATCHES=(
-	"${FILESDIR}/icu-version.patch"
+	"${FILESDIR}/icu-version-2026.51.0.patch"
 	"${FILESDIR}/mimalloc-v3.patch"
-	"${FILESDIR}/cmake-no-third-party-warnings.patch"
-	"${FILESDIR}/cmake-no-python-venv.patch"
+	"${FILESDIR}/cmake-no-third-party-warnings-2026.51.0.patch"
+	"${FILESDIR}/cmake-no-python-venv-2026.51.0.patch"
 )
 
 # Ladybird hard-requires ANGLE (EGL + OpenGL ES) on Linux. media-libs/angle
