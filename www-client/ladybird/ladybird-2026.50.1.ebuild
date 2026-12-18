@@ -78,6 +78,7 @@ PATCHES=(
 # native GL at runtime, so media-libs/mesa is also required for the hardware
 # path. src_prepare() also ships an angle.pc shim as a fallback for the
 # pkg-config code path (see below).
+# Subslot tracks the major version; mimalloc-v3.patch is v3-specific.
 RDEPEND="
 	dev-cpp/cpptrace
 	dev-cpp/fast_float
@@ -85,7 +86,6 @@ RDEPEND="
 	dev-db/sqlite
 	dev-libs/icu
 	dev-libs/libedit
-	# Subslot tracks the major version; mimalloc-v3.patch is v3-specific.
 	dev-libs/mimalloc:=
 	dev-libs/openssl
 	dev-libs/simdjson
