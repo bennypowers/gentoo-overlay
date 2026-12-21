@@ -1,0 +1,108 @@
+--- a/packages/coding-agent/src/config.ts
++++ b/packages/coding-agent/src/config.ts
+@@ -648,7 +648,11 @@
+ }
+ 
+ function getHomeAgentDir(): string {
+-	return join(homedir(), CONFIG_DIR_NAME, "agent");
++	const legacy = join(homedir(), CONFIG_DIR_NAME, "agent");
++	const xdg = join(getConfigDir(), "agent");
++	if (existsSync(xdg)) return xdg;
++	if (existsSync(legacy)) return legacy;
++	return xdg;
+ }
+ 
+ /** Get path to user's custom themes directory */
+@@ -661,9 +665,11 @@
+ 	return join(getAgentDir(), "models.json");
+ }
+ 
+-/** Get path to auth.json */
++/** Get path to auth.json (XDG state dir when present, else legacy agent dir) */
+ export function getAuthPath(): string {
+-	return join(getAgentDir(), "auth.json");
++	const legacy = join(getAgentDir(), "auth.json");
++	const xdg = join(getStateDir(), "auth.json");
++	return existsSync(xdg) ? xdg : legacy;
+ }
+ 
+ /** Get path to settings.json */
+@@ -686,12 +692,74 @@
+ 	return join(getAgentDir(), "prompts");
+ }
+ 
+-/** Get path to sessions directory */
++/** Get path to sessions directory (XDG state dir when present, else legacy agent dir) */
+ export function getSessionsDir(): string {
+-	return join(getAgentDir(), "sessions");
++	const legacy = join(getAgentDir(), "sessions");
++	const xdg = join(getStateDir(), "sessions");
++	return existsSync(xdg) ? xdg : legacy;
+ }
+ 
+-/** Get path to debug log file */
++/** Get path to debug log file (XDG cache dir) */
+ export function getDebugLogPath(): string {
+-	return join(getAgentDir(), `${APP_NAME}-debug.log`);
++	return join(getCacheDir(), `${APP_NAME}-debug.log`);
++}
++
++// =============================================================================
++// XDG App Dirs ($XDG_*_HOME/pi)
++// =============================================================================
++
++function xdgAppName(): string {
++	return CONFIG_DIR_NAME.replace(/^\./, "");
++}
++
++function xdgBase(kind: "config" | "state" | "cache" | "data"): string {
++	const home = homedir();
++	if (process.platform === "win32") {
++		const appData = process.env.APPDATA || join(home, "AppData", "Roaming");
++		return kind === "cache"
++			? join(process.env.LOCALAPPDATA || join(home, "AppData", "Local"), xdgAppName())
++			: join(appData, xdgAppName());
++	}
++	if (process.platform === "darwin") {
++		return kind === "cache"
++			? join(home, "Library", "Caches", xdgAppName())
++			: join(home, "Library", "Application Support", xdgAppName());
++	}
++	const env =
++		kind === "config"
++			? "XDG_CONFIG_HOME"
++			: kind === "state"
++				? "XDG_STATE_HOME"
++				: kind === "cache"
++					? "XDG_CACHE_HOME"
++					: "XDG_DATA_HOME";
++	const dflt =
++		kind === "config"
++			? join(home, ".config")
++			: kind === "state"
++				? join(home, ".local", "state")
++				: kind === "cache"
++					? join(home, ".cache")
++					: join(home, ".local", "share");
++	return process.env[env] || dflt;
++}
++
++/** Get the app's XDG config directory (e.g. ~/.config/pi/) */
++export function getConfigDir(): string {
++	return join(xdgBase("config"), xdgAppName());
++}
++
++/** Get the app's XDG state directory (e.g. ~/.local/state/pi/) */
++export function getStateDir(): string {
++	return join(xdgBase("state"), xdgAppName());
++}
++
++/** Get the app's XDG cache directory (e.g. ~/.cache/pi/) */
++export function getCacheDir(): string {
++	return join(xdgBase("cache"), xdgAppName());
++}
++
++/** Get the app's XDG data directory (e.g. ~/.local/share/pi/) */
++export function getDataDir(): string {
++	return join(xdgBase("data"), xdgAppName());
+ }

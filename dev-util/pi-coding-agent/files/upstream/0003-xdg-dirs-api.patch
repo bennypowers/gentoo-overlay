@@ -1,0 +1,17 @@
+--- a/packages/coding-agent/src/index.ts
++++ b/packages/coding-agent/src/index.ts
+@@ -6,10 +6,14 @@
+ export {
+ 	CONFIG_DIR_NAME,
+ 	getAgentDir,
++	getCacheDir,
++	getConfigDir,
++	getDataDir,
+ 	getDocsPath,
+ 	getExamplesPath,
+ 	getPackageDir,
+ 	getReadmePath,
++	getStateDir,
+ 	VERSION,
+ } from "./config.ts";
+ export {

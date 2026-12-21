@@ -1,0 +1,120 @@
+--- a/packages/coding-agent/src/core/settings-manager.ts
++++ b/packages/coding-agent/src/core/settings-manager.ts
+@@ -60,6 +60,16 @@
+ 	keepRecentTokens: SETTINGS_DEFAULTS.compaction.keepRecentTokens,
+ };
+ 
++/** Settings keys pi writes itself; persisted to state.json instead of settings.json (#12158). */
++const PI_STATE_KEYS: ReadonlySet<keyof Settings> = new Set([
++	"lastChangelogVersion",
++	"extensionChangelogVersions",
++	"deviceId",
++	"trackingId",
++	"hideThinkingBlock",
++	"radiusIntroShown",
++]);
++
+ function isMergeableObject(value: unknown): value is Record<string, unknown> {
+ 	return typeof value === "object" && value !== null && !Array.isArray(value);
+ }
+@@ -159,7 +169,7 @@
+ 	return undefined;
+ }
+ 
+-export type SettingsScope = "global" | "project";
++export type SettingsScope = "global" | "project" | "state";
+ 
+ export interface SettingsManagerCreateOptions {
+ 	projectTrusted?: boolean;
+@@ -188,12 +198,14 @@
+ export class FileSettingsStorage implements SettingsStorage {
+ 	private globalSettingsPath: string;
+ 	private projectSettingsPath: string;
++	private stateSettingsPath: string;
+ 
+ 	constructor(cwd: string, agentDir: string) {
+ 		const resolvedCwd = resolvePath(cwd);
+ 		const resolvedAgentDir = resolvePath(agentDir);
+ 		this.globalSettingsPath = join(resolvedAgentDir, "settings.json");
+ 		this.projectSettingsPath = join(resolvedCwd, CONFIG_DIR_NAME, "settings.json");
++		this.stateSettingsPath = join(resolvedAgentDir, "state.json");
+ 	}
+ 
+ 	private acquireLockSyncWithRetry(path: string): () => void {
+@@ -224,7 +236,12 @@
+ 	}
+ 
+ 	withLock(scope: SettingsScope, fn: (current: string | undefined) => string | undefined): void {
+-		const path = scope === "global" ? this.globalSettingsPath : this.projectSettingsPath;
++		const path =
++			scope === "global"
++				? this.globalSettingsPath
++				: scope === "state"
++					? this.stateSettingsPath
++					: this.projectSettingsPath;
+ 		const dir = dirname(path);
+ 
+ 		let release: (() => void) | undefined;
+@@ -257,13 +274,16 @@
+ export class InMemorySettingsStorage implements SettingsStorage {
+ 	private global: string | undefined;
+ 	private project: string | undefined;
++	private state: string | undefined;
+ 
+ 	withLock(scope: SettingsScope, fn: (current: string | undefined) => string | undefined): void {
+-		const current = scope === "global" ? this.global : this.project;
++		const current = scope === "global" ? this.global : scope === "state" ? this.state : this.project;
+ 		const next = fn(current);
+ 		if (next !== undefined) {
+ 			if (scope === "global") {
+ 				this.global = next;
++			} else if (scope === "state") {
++				this.state = next;
+ 			} else {
+ 				this.project = next;
+ 			}
+@@ -380,6 +400,16 @@
+ 			return {};
+ 		}
+ 		const settings = JSON.parse(stripBom(content));
++		if (scope === "global") {
++			let stateContent: string | undefined;
++			storage.withLock("state", (current) => {
++				stateContent = current;
++				return undefined;
++			});
++			if (stateContent) {
++				Object.assign(settings, JSON.parse(stripBom(stateContent)));
++			}
++		}
+ 		return SettingsManager.migrateSettings(settings);
+ 	}
+ 
+@@ -623,6 +653,7 @@
+ 				: {};
+ 			const mergedSettings: Settings = { ...currentFileSettings };
+ 			for (const field of modifiedFields) {
++				if (scope === "global" && PI_STATE_KEYS.has(field)) continue;
+ 				const value = snapshotSettings[field];
+ 				if (modifiedNestedFields.has(field) && typeof value === "object" && value !== null) {
+ 					const nestedModified = modifiedNestedFields.get(field)!;
+@@ -638,6 +669,19 @@
+ 				}
+ 			}
+ 
++			if (scope === "global") {
++				const stateSettings: Record<string, unknown> = {};
++				for (const field of modifiedFields) {
++					if (PI_STATE_KEYS.has(field)) stateSettings[field as string] = snapshotSettings[field];
++				}
++				if (Object.keys(stateSettings).length > 0) {
++					this.storage.withLock("state", (current) => {
++						const currentState = current ? (JSON.parse(stripBom(current)) as Record<string, unknown>) : {};
++						return JSON.stringify({ ...currentState, ...stateSettings }, null, 2);
++					});
++				}
++			}
++
+ 			return JSON.stringify(mergedSettings, null, 2);
+ 		});
+ 	}

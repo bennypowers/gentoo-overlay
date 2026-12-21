@@ -1,0 +1,61 @@
+--- a/dist/config.js
++++ b/dist/config.js
+@@ -564,4 +564,45 @@
+ export function getDebugLogPath() {
+     return join(getAgentDir(), `${APP_NAME}-debug.log`);
+ }
+-//# sourceMappingURL=config.js.map
+\ No newline at end of file
++//# sourceMappingURL=config.js.map
++// =============================================================================
++// XDG App Dirs ($XDG_*_HOME/pi)
++// =============================================================================
++
++function xdgAppName() {
++    return CONFIG_DIR_NAME.replace(/^\./, "");
++}
++
++function xdgBase(kind) {
++    const home = homedir();
++    if (process.platform === "win32") {
++        const appData = process.env.APPDATA || join(home, "AppData", "Roaming");
++        return kind === "cache" ? join(process.env.LOCALAPPDATA || join(home, "AppData", "Local"), xdgAppName()) : join(appData, xdgAppName());
++    }
++    if (process.platform === "darwin") {
++        return kind === "cache" ? join(home, "Library", "Caches", xdgAppName()) : join(home, "Library", "Application Support", xdgAppName());
++    }
++    const env = kind === "config" ? "XDG_CONFIG_HOME" : kind === "state" ? "XDG_STATE_HOME" : kind === "cache" ? "XDG_CACHE_HOME" : "XDG_DATA_HOME";
++    const dflt = kind === "config" ? join(home, ".config") : kind === "state" ? join(home, ".local", "state") : kind === "cache" ? join(home, ".cache") : join(home, ".local", "share");
++    return process.env[env] || dflt;
++}
++
++/** Get the app's XDG config directory (e.g. ~/.config/pi/) */
++export function getConfigDir() {
++    return join(xdgBase("config"), xdgAppName());
++}
++
++/** Get the app's XDG state directory (e.g. ~/.local/state/pi/) */
++export function getStateDir() {
++    return join(xdgBase("state"), xdgAppName());
++}
++
++/** Get the app's XDG cache directory (e.g. ~/.cache/pi/) */
++export function getCacheDir() {
++    return join(xdgBase("cache"), xdgAppName());
++}
++
++/** Get the app's XDG data directory (e.g. ~/.local/share/pi/) */
++export function getDataDir() {
++    return join(xdgBase("data"), xdgAppName());
++}
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -1,7 +1,7 @@
+ // Core session management
+ export { parseArgs } from "./cli/args.js";
+ // Config paths
+-export { CONFIG_DIR_NAME, getAgentDir, getDocsPath, getExamplesPath, getPackageDir, getReadmePath, VERSION, } from "./config.js";
++export { CONFIG_DIR_NAME, getAgentDir, getCacheDir, getConfigDir, getDataDir, getDocsPath, getExamplesPath, getPackageDir, getReadmePath, getStateDir, VERSION, } from "./config.js";
+ export { AgentSession, parseSkillBlock, } from "./core/agent-session.js";
+ export { readStoredCredential } from "./core/auth-storage.js";
+ // Compaction
