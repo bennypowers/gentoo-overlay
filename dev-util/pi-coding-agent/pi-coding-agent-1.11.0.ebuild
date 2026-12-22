@@ -75,14 +75,10 @@ src_install() {
 	#     getCacheDir/getDataDir in repo style (per-call string getters, XDG +
 	#     win32/darwin mappings) for extensions to stop hardcoding dirs.
 	# Upstream stance on layout: #2870 (keep ~/.pi, use PI_CODING_AGENT_DIR).
-	local bundle_chunks="${ED}"/usr/$(get_libdir)/node_modules/${MY_NPM_SCOPE}/${PN}/dist/bundle/chunks
-	pushd "${bundle_chunks}" >/dev/null || die "cd to bundle chunks failed"
-	eapply "${FILESDIR}"/0001-xdg-base-dirs.patch || die "0001 patch failed (upstream minification changed?)"
-	eapply "${FILESDIR}"/0002-state-json-split.patch || die "0002 patch failed (upstream minification changed?)"
-	popd >/dev/null
-
 	local pkg_dir="${ED}"/usr/$(get_libdir)/node_modules/${MY_NPM_SCOPE}/${PN}
 	pushd "${pkg_dir}" >/dev/null || die "cd to package dir failed"
+	eapply "${FILESDIR}"/0001-xdg-base-dirs.patch || die "0001 patch failed (upstream minification changed?)"
+	eapply "${FILESDIR}"/0002-state-json-split.patch || die "0002 patch failed (upstream minification changed?)"
 	eapply "${FILESDIR}"/0003-xdg-dirs-api.patch || die "0003 patch failed (upstream exports changed?)"
 	popd >/dev/null
 
