@@ -88,14 +88,9 @@ src_prepare() {
 			-e 's/(__bf16) 0\.0f/(short) 0/g' \
 		{} +
 
-	# ngram.cpp uses AVX2 intrinsics but only includes <immintrin.h> when __AVX__ && !__AVX2__ (i.e. never on
-	# AVX2 hosts); include it whenever AVX2 is available.
-	sed -i 's/#if defined(__AVX__) && !defined(__AVX2__)/#if defined(__AVX2__)/' \
-		"${S}/engine/src/kernels/ngram.cpp" || die
-
 	# Under a portage install, portage — not strata's self-updater — owns engine updates. The
 	# launcher sets STRATA_PACKAGE_MANAGED=1; this makes the installed strata_cli honor it.
-	eapply "${FILESDIR}/strata-portage-managed-${PV}.patch"
+	eapply "${FILESDIR}/strata-portage-managed-0.2.30.patch"
 }
 
 engine_version() {
