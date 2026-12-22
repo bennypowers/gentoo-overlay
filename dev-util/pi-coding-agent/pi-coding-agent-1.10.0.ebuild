@@ -64,6 +64,35 @@ src_install() {
 			install "${DISTDIR}"/${MY_WEBUI_P}.tgz || die "npm install web-ui failed"
 	fi
 
+	# Downstream XDG patches (see files/):
+	#   0001-xdg-base-dirs.patch   — agent dir defaults to $XDG_CONFIG_HOME/pi/agent,
+	#     sessions/auth to $XDG_STATE_HOME/pi, debug log to $XDG_CACHE_HOME/pi,
+	#     with legacy ~/.pi/agent fallback; win32/darwin mappings included.
+	#   0002-state-json-split.patch — machine-written settings keys (deviceId,
+	#     trackingId, changelog acks, hideThinkingBlock, radiusIntroShown) move to
+	#     state.json instead of settings.json (upstream #12158).
+	#   0003-xdg-dirs-api.patch    — additive public API: getConfigDir/getStateDir/
+	#     getCacheDir/getDataDir in repo style (per-call string getters, XDG +
+	#     win32/darwin mappings) for extensions to stop hardcoding dirs.
+	# Upstream stance on layout: #2870 (keep ~/.pi, use PI_CODING_AGENT_DIR).
+	local pkg_dir="${ED}"/usr/$(get_libdir)/node_modules/${MY_NPM_SCOPE}/${PN}
+	pushd "${pkg_dir}" >/dev/null || die "cd to package dir failed"
+	eapply "${FILESDIR}"/0001-xdg-base-dirs.patch || die "0001 patch failed (upstream minification changed?)"
+	eapply "${FILESDIR}"/0002-state-json-split.patch || die "0002 patch failed (upstream minification changed?)"
+	eapply "${FILESDIR}"/0003-xdg-dirs-api.patch || die "0003 patch failed (upstream exports changed?)"
+	popd >/dev/null
+
+	# Ship the XDG migration skill system-wide. Pi discovers skills from user/project
+	# dirs, so users symlink or copy from here into their skills dir.
+	insinto /usr/share/pi/skills/migrate-xdg
+	doins "${FILESDIR}"/upstream/migrate-xdg/SKILL.md
+
 	cd "${ED}"/usr/$(get_libdir)/node_modules/${MY_NPM_SCOPE}/${PN} || die "cd failed"
 	einstalldocs
+}
+
+pkg_postinst() {
+	einfo "The XDG migration skill is installed at ${EPREFIX}/usr/share/pi/skills/migrate-xdg."
+	einfo "Pi discovers skills from user/project dirs, so activate it with:"
+	einfo "  cp -r ${EPREFIX}/usr/share/pi/skills/migrate-xdg ~/.agents/skills/"
 }
