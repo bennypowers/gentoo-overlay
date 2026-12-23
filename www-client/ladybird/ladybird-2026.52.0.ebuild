@@ -45,6 +45,8 @@ SRC_URI="
 ladybird-llvm-libc-${LLVM_LIBC_PV:0:7}/llvm-libc-${LLVM_LIBC_PV}-headers.tar.xz
 	https://github.com/google/wuffs/archive/refs/tags/v${WUFFS_PV}.tar.gz -> wuffs-${WUFFS_PV}.tar.gz
 	https://raw.githubusercontent.com/chromium/chromium/main/net/http/transport_security_state_static.json -> hsts-preload.json
+	https://raw.githubusercontent.com/googlefonts/noto-emoji/8998f5dd683424a73e2314a8c1f1e359c19e8742/fonts/Noto-COLRv1.ttf -> noto-emoji-Noto-COLRv1.ttf
+	https://raw.githubusercontent.com/googlefonts/noto-emoji/8998f5dd683424a73e2314a8c1f1e359c19e8742/fonts/LICENSE -> noto-emoji-LICENSE
 	https://ffmpeg.org/releases/ffmpeg-6.1.6.tar.xz
 	https://ffmpeg.org/releases/ffmpeg-7.1.5.tar.xz
 	https://ffmpeg.org/releases/ffmpeg-8.1.3.tar.xz
@@ -235,9 +237,14 @@ EOF
 
 	# Build-time downloads are disabled; stage the files CMake expects in
 	# LADYBIRD_CACHE_DIR.
-	mkdir -p "${BUILD_DIR}/caches/HSTSPreload" "${BUILD_DIR}/caches/FFmpegHeaders" || die
+	mkdir -p "${BUILD_DIR}/caches/HSTSPreload" "${BUILD_DIR}/caches/FFmpegHeaders" \
+		"${BUILD_DIR}/caches/NotoEmoji/8998f5dd683424a73e2314a8c1f1e359c19e8742" || die
 	cp "${DISTDIR}/hsts-preload.json" \
 		"${BUILD_DIR}/caches/HSTSPreload/transport_security_state_static.json" || die
+	cp "${DISTDIR}/noto-emoji-Noto-COLRv1.ttf" \
+		"${BUILD_DIR}/caches/NotoEmoji/8998f5dd683424a73e2314a8c1f1e359c19e8742/Noto-COLRv1.ttf" || die
+	cp "${DISTDIR}/noto-emoji-LICENSE" \
+		"${BUILD_DIR}/caches/NotoEmoji/8998f5dd683424a73e2314a8c1f1e359c19e8742/LICENSE" || die
 	cp "${DISTDIR}"/ffmpeg-6.1.6.tar.xz "${DISTDIR}"/ffmpeg-7.1.5.tar.xz \
 		"${DISTDIR}"/ffmpeg-8.1.3.tar.xz "${DISTDIR}"/ffmpeg-9.0.2.tar.xz \
 		"${BUILD_DIR}/caches/FFmpegHeaders/" || die

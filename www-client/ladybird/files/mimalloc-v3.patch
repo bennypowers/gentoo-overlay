@@ -1,5 +1,9 @@
 Gentoo's dev-libs/mimalloc is v3, which replaced the v1/v2 default-heap
-accessor mi_heap_get_default() with mi_heap_main().
+accessor mi_heap_get_default() with mi_heap_main(). v3 also has no
+mi_thread_reseed_heaps() (added to mimalloc 2.2.7 by Ladybird's vcpkg
+reseed-heaps.diff); re-initialising the thread re-seeds its random state
+instead, dropping the cached partition heaps that belonged to the old
+thread-local state.
 
 --- a/AK/kmalloc.cpp
 +++ b/AK/kmalloc.cpp
@@ -21,3 +25,18 @@ accessor mi_heap_get_default() with mi_heap_main().
  #    else
      return mi_realloc(ptr, size);
  #    endif
+@@ -306,7 +306,13 @@
+     // mimalloc scrambles the links between free blocks with keys that it takes from a random number generator of each
+     // heap. The fork copied the state of those generators, so this process would give its new pages the same keys as
+     // every other copy.
+-    mi_thread_reseed_heaps();
++    // v3 has no mi_thread_reseed_heaps(); re-initialising the thread re-seeds
++    // its random state. The partition heaps belonged to the old thread-local
++    // state, so drop them; heap_for_partition() recreates them lazily.
++    mi_thread_done();
++    for (auto*& heap : s_partition_heaps)
++        heap = nullptr;
++    mi_thread_init();
+ }
+ 
+ // MADV_FREE leaves the pages in this process until the system runs short of memory. That pays off when they get reused
