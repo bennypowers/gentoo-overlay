@@ -3,12 +3,21 @@ accessor mi_heap_get_default() with mi_heap_main().
 
 --- a/AK/kmalloc.cpp
 +++ b/AK/kmalloc.cpp
-@@ -132,7 +132,7 @@
+@@ -192,7 +192,7 @@
  static mi_heap_t* heap_for_partition(HeapPartition partition)
  {
      if (partition == HeapPartition::General)
 -        return mi_heap_get_default();
 +        return mi_heap_main();
-     auto*& heap = s_partition_heaps[to_underlying(partition)];
-     if (!heap) [[unlikely]]
-         heap = mi_heap_new();
+     VERIFY(static_cast<size_t>(partition) < PARTITION_COUNT);
+     if (!s_partition_heap_cleanup_has_run)
+         s_partition_heap_cleanup.register_for_thread();
+@@ -257,7 +257,7 @@
+ void* ak_krealloc(void* ptr, size_t size)
+ {
+ #    ifdef ENABLE_ALLOCATION_TRACING
+-    return Trace::reallocate(HeapPartition::General, ptr, size, mi_heap_get_default());
++    return Trace::reallocate(HeapPartition::General, ptr, size, mi_heap_main());
+ #    else
+     return mi_realloc(ptr, size);
+ #    endif
