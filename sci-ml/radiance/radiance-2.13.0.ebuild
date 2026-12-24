@@ -56,11 +56,10 @@ src_prepare() {
 	# LLVM >= 23 retyped the AMDGcn WMMA/fdot2 builtins: bf16 WMMA takes i16 vectors, f16 WMMA
 	# and fdot2 take _Float16 vectors, fdot2_f32_bf16 takes i16 vectors. Several kernel-library
 	# call sites still pass __bf16/__fp16 vectors; bit-cast them at the builtin. Most call sites
-	# already use short/_Float16 fragment types; the rest are here. Unversioned name: larry
-	# carries it across bumps. Upstream still hasn't fixed this as of 2.11.0 (new call sites
-	# keep landing, e.g. r4d_router_sigmoid's rsg_mma) — drop only when they do. Version-
-	# pinned because the unversioned copy tracks 2.10.1, which lacks the rsg_mma call site.
-	eapply "${FILESDIR}/radiance-2.11.0-llvm23-kernel-wmma-fdot2.patch"
+	# already use short/_Float16 fragment types; the rest are here. Upstream still hasn't
+	# fixed this as of 2.13.0 (new call sites keep landing, e.g. r3d_logits_verify_bf16's
+	# lv_bf162) — drop only when they do. Version-pinned: regenerate per release.
+	eapply "${FILESDIR}/radiance-2.13.0-llvm23-kernel-wmma-fdot2.patch"
 }
 
 src_configure() {
