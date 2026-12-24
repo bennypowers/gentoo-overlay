@@ -509,7 +509,7 @@ QA_FLAGS_IGNORED="
 src_prepare() {
 	default
 	if ! use gnome; then
-		sed -i 's| /etc/dconf/db$||' packaging/config/gazed.service || die
+		sed -i 's| -/etc/dconf/db$||' packaging/systemd/gazed.service || die
 	fi
 
 	# ort's workspace-level features include openvino/vitis which require
@@ -573,7 +573,7 @@ src_install() {
 	insinto /usr/share/polkit-1/actions
 	doins packaging/config/com.gundulabs.gaze.policy
 
-	systemd_dounit packaging/config/gazed.service
+	systemd_dounit packaging/systemd/gazed.service
 
 	if use gui; then
 		domenu packaging/gui/com.gundulabs.Gaze.desktop
@@ -585,7 +585,7 @@ src_install() {
 	if use gnome; then
 		local extdir="/usr/share/gnome-shell/extensions/gaze@gundulabs.com"
 		insinto "${extdir}"
-		doins gnome-shell-extension/{metadata.json,extension.js,prefs.js}
+		doins integrations/gnome-shell/{metadata.json,extension.js,prefs.js}
 
 		insinto /usr/share/glib-2.0/schemas
 		doins packaging/config/org.gnome.shell.extensions.gaze.gschema.xml
